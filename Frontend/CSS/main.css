@@ -1,0 +1,6 @@
+@import './colors.css';
+
+#mainContainer {
+    background-color: var(--MAINCOLOR);
+    height: 100vh;
+}

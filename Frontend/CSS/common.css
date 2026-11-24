@@ -1,0 +1,6 @@
+@import './colors.css';
+
+body {
+    margin: 0% 20%;
+    background: var(--BACKGROUNDCOLOR);
+}
