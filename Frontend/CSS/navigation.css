@@ -1,0 +1,49 @@
+@import './colors.css';
+
+#navigationContainer {
+    position: fixed;
+
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 75px;
+    padding: 15px 30px;
+    display: flex;
+
+    align-items: center;
+
+    background-color: var(--MAINCOLOR);
+    justify-content: end;
+    gap: 15px;
+}
+
+#logInButton {
+    background-color: var(--MAINCOLOR);
+}
+
+#registerButton {
+    background-color: var(--FONTBLUE);
+}
+
+.navButton {
+    height: 50%;
+    width: 125px;
+    border-radius: 10px;
+    border: 0;
+    color: var(--FONTCOLORLIGHT);
+    padding: 15px;
+    font-size: 22px;
+
+    justify-content: center;
+    align-items: center;
+
+}
+
+.navButton:hover {
+    cursor: pointer;
+    opacity: 0.5;
+}
+
+#registerButton:hover {
+    border: 1px solid rgb(207, 207, 207);
+}

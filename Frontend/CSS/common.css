@@ -4,3 +4,26 @@ body {
     margin: 0% 20%;
     background: var(--BACKGROUNDCOLOR);
 }
+
+@font-face {
+    font-family: Standard;
+    src: url(../images-fonts/Archivo-VariableFont_wdth\,wght.ttf);
+}
+
+* {
+    font-family: Standard;
+}
+
+.seperator {
+    height: 40%;
+    width: 1px;
+    background-color: black;
+}
+
+.HIDE {
+    display: none !important;
+}
+
+.REVEAL {
+    display: flex !important;
+}

@@ -7,32 +7,46 @@
     <link rel="stylesheet" href="CSS/colors.css">
     <link rel="stylesheet" href="CSS/main.css">
     <link rel="stylesheet" href="CSS/navigation.css">
+    <link rel="stylesheet" href="CSS/popup.css">
     <title>Online Store</title>
 </head>
 <body>
 
-    <!-- <div class="POPUP" id="logInPopup">
-        <div id="logInWindowLeft">
-            <img src="" alt="">
+    <div class="POPUP" id="logInPopup">
+        <div id="logInPane">
+            <div id="closeButtonContainer">
+                <button>X</button>
+            </div>
+            <div class="popUpTitle">
+                Log in
+            </div>
+            <div class="popUpTextPair">
+                <h3>Username</h3>
+                <input id="usernameInputLogIn" type="text">
+            </div>
+            <div class="popUpTextPair">
+                <h3>Password</h3>
+                <input id="passwordInputLogIn" type="text">
+            </div>
+            <div class="popupInformation">If you are missing an account click <span id="loginPopupClickHere">here</span></div>
+            <div id="logInContainer">
+                <button id="logIn">Log in</button>
+            </div>
         </div>
-        <div id="logInWindowRight">
-            <h3>Log in</h3>
-            <input id="usernameInputLogIn" type="text">
-            <input id="passwordInputLogIn" type="text">
+    </div>
+
+    <nav id="navigationContainer">
+        <div class="navButtonContainer">
+            <button class="navButton" id="logInButton">Log in</button>
         </div>
-    </div> -->
+        <div class="navButtonContainer">
+            <button class="navButton" id="registerButton">Register</button>
+        </div>
+
+            
+    </nav>
 
     <main id="mainContainer">
-
-        <nav id="navigationContainer">
-            <div class="navBox" id="navLeft">
-                
-            </div>
-            <div class="navBox" id="navRight">
-                <button class="navButton" id="logInButton">Log in</button>
-                <button class="navButton" id="registerButton">Register</button>
-            </div>
-        </nav>
 
         <div id="storeContainer">
 

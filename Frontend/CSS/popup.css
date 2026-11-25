@@ -1,0 +1,112 @@
+.POPUP {
+    width: 450px;
+    height: 350px;
+    border-radius: 10px;
+    background-color: var(--MAINCOLOR);
+
+    padding: 20px;
+    
+    box-sizing: border-box;
+
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+}
+
+#logInPane {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#closeButtonContainer {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+
+    height: 30px;
+    width: 30px;
+}
+
+#closeButtonContainer button {
+    background-color: var(--FONTRED);
+    height: 30px;
+    width: 30px;
+    border: 0;
+    border-radius: 5px;
+    color: var(--FONTCOLORLIGHT);
+    font-weight: 500;
+    font-size: 18px;
+}
+
+#closeButtonContainer button:hover {
+    opacity: 0.5;
+    cursor: pointer;
+}
+
+.popUpTitle {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--FONTCOLORLIGHT);
+    margin-bottom: 30px;
+}
+
+.popUpTextPair {
+    width: 100%;
+    height: 80px;
+}
+
+.popUpTextPair h3{
+    color: var(--FONTCOLORLIGHT);
+    margin-bottom: 10px;
+    margin-top: 10px;
+}
+
+.popUpTextPair input {
+    width: 100%;
+    background-color: var(--LIGHTMAINCOLOR);
+    border: 0;
+    height: 35px;
+    border-radius: 5px;
+    font-size: 20px;
+    color: var(--FONTCOLORLIGHT);
+}
+
+.popupInformation {
+    margin-top: 20px;
+    margin-bottom: 20px;
+    color: var(--FONTCOLORLIGHT);
+    
+}
+
+#loginPopupClickHere {
+    color: var(--FONTBLUE);
+}
+
+#loginPopupClickHere:hover {
+    cursor: pointer;
+    opacity: 0.5;
+}
+
+#logInContainer {
+    height: 40px;
+    width: 100%;
+}
+
+#logIn {
+    height: 100%;
+    width: 100%;
+    background-color: var(--FONTBLUE);
+    color: var(--FONTCOLORLIGHT);
+    border: 0;
+    border-radius: 5px;
+    font-size: 20px;
+    font-weight: 500;
+}
+
+#logIn:hover {
+    cursor: pointer;
+    opacity: 0.5;
+}
