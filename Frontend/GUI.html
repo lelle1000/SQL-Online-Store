@@ -14,9 +14,9 @@
 <body>
 
     <div class="POPUP HIDE" id="logInPopup">
-        <div id="logInPane">
-            <div id="closeButtonContainer">
-                <button id="closeLogInPopUp">X</button>
+        <div class="popUpPane" id="logInPane">
+            <div class="closeButtonContainer">
+                <button class="closePopUp">X</button>
             </div>
             <div class="popUpTitle">
                 Log in
@@ -30,16 +30,16 @@
                 <input id="passwordInputLogIn" type="text">
             </div>
             <div class="popupInformation">If you are missing an account click <span id="loginPopupClickHere">here</span></div>
-            <div id="logInContainer">
-                <button id="logIn">Log in</button>
+            <div class="interactionButtonContainer">
+                <button class="popUpApplyButton" id="logIn">Log in</button>
             </div>
         </div>
     </div>
 
     <div class="POPUP HIDE" id="registerPopup">
-        <div id="registerPane">
-            <div id="closeButtonContainer">
-                <button id="closeRegisterPopUp">X</button>
+        <div class="popUpPane" id="registerPane">
+            <div class="closeButtonContainer">
+                <button class="closePopUp">X</button>
             </div>
             <div class="popUpTitle">
                 Register
@@ -61,15 +61,84 @@
                 <input id="emailInput" type="text">
             </div>
             <div class="popupInformation">If you already have an account click <span id="registerPopupClickHere">here</span></div>
-            <div id="registerContainer">
-                <button id="register">Register</button>
+            <div class="interactionButtonContainer">
+                <button class="popUpApplyButton" id="register">Register</button>
             </div>
         </div>
+    </div>
+
+    <div class="POPUP HIDE adminPopUpContainer" id="adminPopUp">
+
+        <div class="popUpPane" id="adminTerminalPane">
+
+            <div class="closeButtonContainer">
+                <button class="closePopUp">X</button>
+            </div>
+            <div class="popUpTitle">
+                Admin Terminal
+            </div>
+            <div id="adminTerminalButtons">
+                <button id="addSupplierButton">Add Supplier</button>
+           
+                <button id="addProductButton">Add Product</button>
+           
+                <button id="increaseDecreaseProductButton">Increase/Decrease Product</button>
+          
+                <button id="deleteProductButton">Delete Product</button>
+          
+                <button id="findProductButton">Find Product</button>
+           
+                <button id="addDiscountButton">Add Discount</button>
+           
+                <button id="applyDiscountButton">Apply discount</button>
+         
+                <button id="discountHistoryButton">Discount History</button>
+            
+                <button id="seeNewOrdersButton">See New Orders</button>
+          
+                <button id="highestOrderQuantiyListButton">Highest Order Quantity List</button>
+          
+                <button id="setNewDateButton">Set New Date</button>
+            </div>
+        </div>
+
+        <div class="popUpPane HIDE" id="addSupplierPane">
+            <div class="popUpBackStepContainer">
+                <button class="popUpBackStep">←</button>
+            </div>
+            <div class="closeButtonContainer">
+                <button class="closePopUp">X</button>
+            </div>
+            <div class="popUpTitle">
+                Add supplier
+            </div>
+            <div class="popUpTextPair">
+                <h3>Code</h3>
+                <input id="supplierInputCode" type="text">
+            </div>
+            <div class="popUpTextPair">
+                <h3>Name</h3>
+                <input id="supplierInputName" type="text">
+            </div>
+            <div class="popUpTextPair">
+                <h3>Phone number</h3>
+                <input id="supplierInputPhone" type="text">
+            </div>
+            <div class="popUpTextPair">
+                <h3>Address</h3>
+                <input id="supplierInputAddress" type="text">
+            </div>
+            <div class="interactionButtonContainer">
+                <button class="popUpApplyButton" id="addSupplierButton">Add supplier</button>
+            </div>
+        </div>
+
     </div>
 
     <nav id="navigationContainer">
         <div class="navButtonContainer" id="leftNav">
             <button class="navButton" id="storeNavButton">Store</button>
+            <button class="navButton" id="adminController">Admin Terminal</button>
         </div>
         <div id="rightNav">
             <div class="navButtonContainer">

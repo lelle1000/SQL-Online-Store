@@ -13,16 +13,18 @@
     left: 50%;
     transform: translate(-50%, -50%);
     z-index: 9999;
+
+    overflow-y: scroll;
 }
 
-#logInPane {
+.popUpPane {
     display: flex;
     flex-direction: column;
     align-items: center;
     width: 100%;
 }
 
-#closeButtonContainer {
+.closeButtonContainer {
     position: fixed;
     top: 10px;
     right: 10px;
@@ -31,7 +33,7 @@
     width: 30px;
 }
 
-#closeButtonContainer button {
+.closeButtonContainer button {
     background-color: var(--FONTRED);
     height: 30px;
     width: 30px;
@@ -42,7 +44,32 @@
     font-size: 18px;
 }
 
-#closeButtonContainer button:hover {
+.closeButtonContainer button:hover {
+    opacity: 0.5;
+    cursor: pointer;
+}
+
+.popUpBackStepContainer {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+
+    height: 30px;
+    width: 50px;
+}
+
+.popUpBackStepContainer button {
+    background-color: var(--MAINCOLOR);
+    height: 30px;
+    width: 50px;
+    border: 0;
+    border-radius: 5px;
+    color: var(--FONTCOLORLIGHT);
+    font-weight: 500;
+    font-size: 18px;
+}
+
+.popUpBackStepContainer button:hover {
     opacity: 0.5;
     cursor: pointer;
 }
@@ -91,23 +118,7 @@
     opacity: 0.5;
 }
 
-#logInContainer {
-    height: 40px;
-    width: 100%;
-}
-
-#logIn {
-    height: 100%;
-    width: 100%;
-    background-color: var(--FONTBLUE);
-    color: var(--FONTCOLORLIGHT);
-    border: 0;
-    border-radius: 5px;
-    font-size: 20px;
-    font-weight: 500;
-}
-
-#logIn:hover {
+.popUpApplyButton:hover {
     cursor: pointer;
     opacity: 0.5;
 }
@@ -123,12 +134,13 @@
     width: 100%;
 }
 
-#registerContainer {
+.interactionButtonContainer {
     height: 40px;
     width: 100%;
+    flex-shrink: 0;
 }
 
-#register {
+.popUpApplyButton {
     height: 100%;
     width: 100%;
     background-color: var(--FONTBLUE);
@@ -137,11 +149,7 @@
     border-radius: 5px;
     font-size: 20px;
     font-weight: 500;
-}
-
-#register:hover {
-    cursor: pointer;
-    opacity: 0.5;
+    margin: 20px 0px;
 }
 
 #registerPopupClickHere {
@@ -149,6 +157,32 @@
 }
 
 #registerPopupClickHere:hover {
+    cursor: pointer;
+    opacity: 0.5;
+}
+
+#adminTerminalButtons {
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 15px;
+}
+
+#adminTerminalButtons button{
+    height: 100%;
+    width: 100%;
+    background-color: var(--FONTBLUE);
+    color: var(--FONTCOLORLIGHT);
+    border: 0;
+    border-radius: 5px;
+    font-size: 20px;
+    font-weight: 500;
+    padding: 10px;
+}
+
+#adminTerminalButtons button:hover {
     cursor: pointer;
     opacity: 0.5;
 }

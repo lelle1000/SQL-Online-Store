@@ -24,10 +24,6 @@
     background-color: var(--FONTBLUE);
 }
 
-.navButtonContainer {
-    
-}
-
 .navButton {
     height: 50%;
     width: 125px;
@@ -60,4 +56,10 @@
 #storeNavButton {
     background-color: var(--MAINCOLOR);
     color: var(--FONTCOLORLIGHT);
+}
+
+#adminController {
+    width: fit-content;
+    background-color: var(--MAINCOLOR);
+    color: var(--FONTBLUE);
 }
