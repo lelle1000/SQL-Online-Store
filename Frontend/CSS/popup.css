@@ -19,6 +19,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    width: 100%;
 }
 
 #closeButtonContainer {
@@ -107,6 +108,47 @@
 }
 
 #logIn:hover {
+    cursor: pointer;
+    opacity: 0.5;
+}
+
+#registerPopup {
+    overflow-y: scroll;
+}
+
+#registerPane {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+#registerContainer {
+    height: 40px;
+    width: 100%;
+}
+
+#register {
+    height: 100%;
+    width: 100%;
+    background-color: var(--FONTBLUE);
+    color: var(--FONTCOLORLIGHT);
+    border: 0;
+    border-radius: 5px;
+    font-size: 20px;
+    font-weight: 500;
+}
+
+#register:hover {
+    cursor: pointer;
+    opacity: 0.5;
+}
+
+#registerPopupClickHere {
+    color: var(--FONTBLUE);
+}
+
+#registerPopupClickHere:hover {
     cursor: pointer;
     opacity: 0.5;
 }

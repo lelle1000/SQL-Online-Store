@@ -1,0 +1,9 @@
+#storeContainer {
+    display: flex;
+    flex-direction: column;
+}
+
+#storeContainer div {
+    width: 100%;
+    height: 80px;
+}

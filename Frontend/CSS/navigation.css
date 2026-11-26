@@ -13,16 +13,19 @@
     align-items: center;
 
     background-color: var(--MAINCOLOR);
-    justify-content: end;
-    gap: 15px;
+    justify-content: space-between;
 }
 
-#logInButton {
+#logInNavButton {
     background-color: var(--MAINCOLOR);
 }
 
-#registerButton {
+#registerNavButton {
     background-color: var(--FONTBLUE);
+}
+
+.navButtonContainer {
+    
 }
 
 .navButton {
@@ -44,6 +47,17 @@
     opacity: 0.5;
 }
 
-#registerButton:hover {
+#registerNavButton:hover {
     border: 1px solid rgb(207, 207, 207);
+}
+
+#rightNav {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+#storeNavButton {
+    background-color: var(--MAINCOLOR);
+    color: var(--FONTCOLORLIGHT);
 }

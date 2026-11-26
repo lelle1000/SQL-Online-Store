@@ -8,14 +8,15 @@
     <link rel="stylesheet" href="CSS/main.css">
     <link rel="stylesheet" href="CSS/navigation.css">
     <link rel="stylesheet" href="CSS/popup.css">
+    <link rel="stylesheet" href="CSS/store.css">
     <title>Online Store</title>
 </head>
 <body>
 
-    <div class="POPUP" id="logInPopup">
+    <div class="POPUP HIDE" id="logInPopup">
         <div id="logInPane">
             <div id="closeButtonContainer">
-                <button>X</button>
+                <button id="closeLogInPopUp">X</button>
             </div>
             <div class="popUpTitle">
                 Log in
@@ -35,13 +36,50 @@
         </div>
     </div>
 
+    <div class="POPUP HIDE" id="registerPopup">
+        <div id="registerPane">
+            <div id="closeButtonContainer">
+                <button id="closeRegisterPopUp">X</button>
+            </div>
+            <div class="popUpTitle">
+                Register
+            </div>
+            <div class="popUpTextPair">
+                <h3>Username</h3>
+                <input id="usernameInputLogIn" type="text">
+            </div>
+            <div class="popUpTextPair">
+                <h3>Password</h3>
+                <input id="passwordInputLogIn" type="text">
+            </div>
+            <div class="popUpTextPair">
+                <h3>Confirm password</h3>
+                <input id="passwordInputLogInCheck" type="text">
+            </div>
+            <div class="popUpTextPair">
+                <h3>E-mail</h3>
+                <input id="emailInput" type="text">
+            </div>
+            <div class="popupInformation">If you already have an account click <span id="registerPopupClickHere">here</span></div>
+            <div id="registerContainer">
+                <button id="register">Register</button>
+            </div>
+        </div>
+    </div>
+
     <nav id="navigationContainer">
-        <div class="navButtonContainer">
-            <button class="navButton" id="logInButton">Log in</button>
+        <div class="navButtonContainer" id="leftNav">
+            <button class="navButton" id="storeNavButton">Store</button>
         </div>
-        <div class="navButtonContainer">
-            <button class="navButton" id="registerButton">Register</button>
+        <div id="rightNav">
+            <div class="navButtonContainer">
+                <button class="navButton" id="logInNavButton">Log in</button>
+            </div>
+            <div class="navButtonContainer">
+                <button class="navButton" id="registerNavButton">Register</button>
+            </div>
         </div>
+        
 
             
     </nav>
@@ -53,5 +91,6 @@
         </div>
 
     </main>
+    <script src="client.js"></script>
 </body>
 </html>

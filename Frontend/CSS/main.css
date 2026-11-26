@@ -3,4 +3,7 @@
 #mainContainer {
     background-color: var(--BACKGROUNDCOLOR);
     height: 100vh;
+
+    margin-top: 130px;
 }
+
