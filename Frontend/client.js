@@ -18,6 +18,21 @@ const adminTerminalPane = document.getElementById("adminTerminalPane")
 const addSupplierPane = document.getElementById("addSupplierPane")
 const addSupplierButton = document.getElementById("addSupplierButton")
 
+const logIn = document.getElementById("logIn")
+const emailLogInInputField = document.getElementById("emailInputLogIn")
+const passwordLogInInputField = document.getElementById("passwordInputLogIn")
+
+const popupTitleLogin = document.getElementById("popupTitleLogin")
+
+const register = document.getElementById("register")
+const firstNameRegisterInputField = document.getElementById("firstNameInputRegister")
+const lastNameRegisterInputField = document.getElementById("lastNameInputRegister")
+const emailRegisterInputField = document.getElementById("emailInputRegister")
+const passwordRegisterInputField = document.getElementById("passwordInputRegisterCheck")
+const confirmPasswordRegisterInputField = document.getElementById("confirmPasswordInputRegisterCheck")
+
+
+
 closePopUpButton.forEach(button => {
     button.addEventListener("click", (event) => {
     const target = event.currentTarget.closest(".POPUP")
@@ -104,4 +119,26 @@ addSupplierButton.addEventListener("click", () => {
 
     adminTerminalPane.classList.add("HIDE")
     adminTerminalPane.classList.remove("REVEAL")
+})
+
+
+logIn.addEventListener("click", async () => {
+    const originalColor = popupTitleLogin.style.color
+    const originalText = popupTitleLogin.textContent
+    const response = await fetch("http://localhost:8000/homepage/login", {
+        method: "POST",
+        body: JSON.stringify({e_mail: emailLogInInputField.value, passKey: passwordLogInInputField.value}),
+        headers: { "Content-Type": "application/json" }
+    });
+    const resourceBody = await response.json();
+    if (response.status !== 200) {
+        popupTitleLogin.textColor = "red"
+        popupTitleLogin.textContent = "Wrong email or password"
+        setTimeout(() => {
+            popupTitleLogin.style.color = originalColor
+            popupTitleLogin.textContent = originalText
+        }, 4000);
+        return;
+    }
+
 })
