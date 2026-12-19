@@ -31,6 +31,8 @@ const emailRegisterInputField = document.getElementById("emailInputRegister")
 const passwordRegisterInputField = document.getElementById("passwordInputRegisterCheck")
 const confirmPasswordRegisterInputField = document.getElementById("confirmPasswordInputRegisterCheck")
 
+const popupTitleRegister = document.getElementById("popupTitleRegister")
+
 
 
 closePopUpButton.forEach(button => {
@@ -137,6 +139,27 @@ logIn.addEventListener("click", async () => {
         setTimeout(() => {
             popupTitleLogin.style.color = originalColor
             popupTitleLogin.textContent = originalText
+        }, 4000);
+        return;
+    }
+
+})
+
+register.addEventListener("click", async () => {
+    const originalColor = popupTitleRegister.style.color
+    const originalText = popupTitleRegister.textContent
+    const response = await fetch("http://localhost:8000/homepage/register", {
+        method: "POST",
+        body: JSON.stringify({first_name: firstNameRegisterInputField.value, last_name: lastNameRegisterInputField.value, e_mail: emailRegisterInputField.value, passKey: passwordRegisterInputField.value, passKeyConfirm: confirmPasswordRegisterInputField.value}),
+        headers: { "Content-Type": "application/json" }
+    });
+    const resourceBody = await response.json();
+    if (response.status !== 200) {
+        popupTitleRegister.textColor = "red"
+        popupTitleRegister.textContent = "Wrong email or password"
+        setTimeout(() => {
+            popupTitleRegister.style.color = originalColor
+            popupTitleRegister.textContent = originalText
         }, 4000);
         return;
     }
