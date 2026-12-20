@@ -28,6 +28,10 @@ const register = document.getElementById("register")
 const firstNameRegisterInputField = document.getElementById("firstNameInputRegister")
 const lastNameRegisterInputField = document.getElementById("lastNameInputRegister")
 const emailRegisterInputField = document.getElementById("emailInputRegister")
+const addressInputRegister = document.getElementById("addressInputRegister")
+const cityInputRegister = document.getElementById("cityInputRegister")
+const countryInputRegister = document.getElementById("countryInputRegister")
+const phoneNumberInputRegister = document.getElementById("phoneNumberInputRegister")
 const passwordRegisterInputField = document.getElementById("passwordInputRegisterCheck")
 const confirmPasswordRegisterInputField = document.getElementById("confirmPasswordInputRegisterCheck")
 
@@ -150,13 +154,13 @@ register.addEventListener("click", async () => {
     const originalText = popupTitleRegister.textContent
     const response = await fetch("http://localhost:8000/homepage/register", {
         method: "POST",
-        body: JSON.stringify({first_name: firstNameRegisterInputField.value, last_name: lastNameRegisterInputField.value, e_mail: emailRegisterInputField.value, passKey: passwordRegisterInputField.value, passKeyConfirm: confirmPasswordRegisterInputField.value}),
+        body: JSON.stringify({first_name: firstNameRegisterInputField.value, last_name: lastNameRegisterInputField.value, e_mail: emailRegisterInputField.value, address: addressInputRegister.value, city: cityInputRegister.value, country: countryInputRegister.value, phoneNumber: phoneNumberInputRegister.value, passKey: passwordRegisterInputField.value, passKeyConfirm: confirmPasswordRegisterInputField.value}),
         headers: { "Content-Type": "application/json" }
     });
     const resourceBody = await response.json();
     if (response.status !== 200) {
         popupTitleRegister.textColor = "red"
-        popupTitleRegister.textContent = "Wrong email or password"
+        popupTitleRegister.textContent = "Account already exist with that phone number or email"
         setTimeout(() => {
             popupTitleRegister.style.color = originalColor
             popupTitleRegister.textContent = originalText

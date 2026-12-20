@@ -1,5 +1,7 @@
 import {serveDir} from "jsr:@std/http/file-server";
 
+import { Register } from "./Classes/Register.js";
+
 import pg from "npm:pg"
 import * as bcrypt from "jsr:@felix/bcrypt";
 
@@ -25,7 +27,9 @@ Deno.serve(async function handler (request) {
     }
 
     if (url.pathname == "/homepage/login") {
-        
+        if (request.method !== "POST") {
+            return new Response(JSON.stringify({error: "Wrong method"}), {status: 405, headers: headersCORS})
+        }
         const contentType = request.headers.get("Content-Type");
         if (!contentType?.includes("application/json")) {
             return new Response(JSON.stringify({ error: "Content-type must be application/json" }), { status: 415, headers: headersCORS})
@@ -58,20 +62,31 @@ Deno.serve(async function handler (request) {
     }
     
     if (url.pathname === "/homepage/register") {
+        if (request.method !== "POST") {
+            return new Response(JSON.stringify({error: "Wrong method"}), {status: 405, headers: headersCORS})
+        }
         const contentType = request.headers.get("Content-Type")
         if (!contentType?.includes("application/json")) {
             return new Response(JSON.stringify({ error: "Content-type must be application/json" }), { status: 415, headers: headersCORS})
         }
         try {
             const data = await request.json();
-            const hashedPasskey = await bcrypt.hash(data.passKey)
-            const results = await pool.query("SELECT e_mail FROM Person WHERE e_mail = $1", [data.e_mail])
+            let userObject;
+            try {
+                userObject = new Register(data.first_name, data.last_name, data.e_mail, data.address, data.city, data.country, data.phoneNumber, data.passKey, data.confirmPassKey)
+            } catch (err) {
+                return new Response(JSON.stringify({ error: err.message }), { status: 400, headers: headersCORS });
+            }
+            
+
+            const results = await pool.query("SELECT e_mail FROM Person WHERE e_mail = $1", [userObject.e_mail])
 
             if (results.rows.length >= 1) {
                 return new Response(JSON.stringify({error: "Account with email already in use"}), { status: 400, headers: headersCORS})
             } else {
-                await pool.query("INSERT INTO Person (first_name, last_name, e_mail, passKey)VALUES ($1, $2, $3, $4)", [data.first_name, data.last_name, data.e_mail, hashedPasskey]);
-                return new Response(JSON.stringify({firstName: data.first_name, lastName: data.last_name}), {status: 200, headers: headersCORS});
+                const hashedPasskey = await bcrypt.hash(userObject.passKey)
+                await pool.query("INSERT INTO Person (first_name, last_name, e_mail, address, city, country, phoneNumber, passKey)VALUES ($1, $2, $3, $4, $5, $6, $7, $8)", [userObject.first_name, userObject.last_name, userObject.e_mail, userObject.address, userObject.city, userObject.country, userObject.phoneNumber, hashedPasskey]);
+                return new Response(JSON.stringify({firstName: userObject.first_name, lastName: userObject.last_name}), {status: 200, headers: headersCORS});
             }
         } catch (err) {
             console.log(err, "Register error");
