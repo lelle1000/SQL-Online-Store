@@ -12,6 +12,7 @@ const pool = new pg.Pool({
     database: "aq6656",
     user: Deno.env.get("adminUsername"),
     password: Deno.env.get("adminPassKey"),
+    ssl: { rejectUnauthorized: false },
 })
 
 Deno.serve(async function handler (request) {
@@ -77,7 +78,6 @@ Deno.serve(async function handler (request) {
             } catch (err) {
                 return new Response(JSON.stringify({ error: err.message }), { status: 400, headers: headersCORS });
             }
-            
 
             const results = await pool.query("SELECT e_mail FROM Person WHERE e_mail = $1", [userObject.e_mail])
 

@@ -35,7 +35,7 @@ export class Register {
     }
 
     set first_name(value) {
-        if (typeof value !== "string" || value.trim().length === 0 || Register.forbiddenNameValues.some(symbol => value.includes(symbol))) {
+        if (typeof value !== "string" || value.trim().length === 0 || value.length > 20 || Register.forbiddenNameValues.some(symbol => value.includes(symbol))) {
             throw new Error("Forbidden first name");
         } else {
             this.#first_name = value;
@@ -47,7 +47,7 @@ export class Register {
     }
 
     set last_name(value) {
-        if (typeof value !== "string" || value.trim().length === 0 || Register.forbiddenNameValues.some(symbol => value.includes(symbol))) {
+        if (typeof value !== "string" || value.trim().length === 0 || value.length > 25 || Register.forbiddenNameValues.some(symbol => value.includes(symbol))) {
             throw new Error("Forbidden last name");
         } else {
             this.#last_name = value;
@@ -59,7 +59,7 @@ export class Register {
     }
 
     set e_mail(value) {
-        if (typeof value !== "string" || value.trim().length === 0 || !Register.forcedEmailValue.some(domain => value.endsWith(domain))) {
+        if (typeof value !== "string" || value.trim().length === 0 || value.length > 50 || !Register.forcedEmailValue.some(domain => value.endsWith(domain))) {
             throw new Error("Email not accepted");
         } else {
             this.#e_mail = value;

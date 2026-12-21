@@ -154,7 +154,7 @@ register.addEventListener("click", async () => {
     const originalText = popupTitleRegister.textContent
     const response = await fetch("http://localhost:8000/homepage/register", {
         method: "POST",
-        body: JSON.stringify({first_name: firstNameRegisterInputField.value, last_name: lastNameRegisterInputField.value, e_mail: emailRegisterInputField.value, address: addressInputRegister.value, city: cityInputRegister.value, country: countryInputRegister.value, phoneNumber: phoneNumberInputRegister.value, passKey: passwordRegisterInputField.value, passKeyConfirm: confirmPasswordRegisterInputField.value}),
+        body: JSON.stringify({first_name: firstNameRegisterInputField.value, last_name: lastNameRegisterInputField.value, e_mail: emailRegisterInputField.value, address: addressInputRegister.value, city: cityInputRegister.value, country: countryInputRegister.value, phoneNumber: phoneNumberInputRegister.value, passKey: passwordRegisterInputField.value, confirmPassKey: confirmPasswordRegisterInputField.value}),
         headers: { "Content-Type": "application/json" }
     });
     const resourceBody = await response.json();
