@@ -2,17 +2,16 @@ import {serveDir} from "jsr:@std/http/file-server";
 
 import { Register } from "./Classes/Register.js";
 
-import pg from "npm:pg"
+import pg from "npm:pg@8";
 import * as bcrypt from "jsr:@felix/bcrypt";
 
 const pool = new pg.Pool({
-    max: 10,
     host: Deno.env.get("locationHOST"),
     port: Number(Deno.env.get("locationPORT")),
     database: "aq6656",
     user: Deno.env.get("adminUsername"),
     password: Deno.env.get("adminPassKey"),
-    ssl: { rejectUnauthorized: false },
+    max: 10,
 })
 
 Deno.serve(async function handler (request) {
@@ -43,7 +42,7 @@ Deno.serve(async function handler (request) {
             }
             
             const results = await pool.query(
-                "SELECT first_name, last_name, passKey FROM Person WHERE e_mail = $1", [data.e_mail]
+                'SELECT first_name, last_name, passKey FROM "OnlineStore"."Person" WHERE e_mail = $1', [data.e_mail]
             );
         
             if (results.rows.length === 0 || !(await bcrypt.verify(data.passKey, results.rows[0].passkey))) {
@@ -79,13 +78,13 @@ Deno.serve(async function handler (request) {
                 return new Response(JSON.stringify({ error: err.message }), { status: 400, headers: headersCORS });
             }
 
-            const results = await pool.query("SELECT e_mail FROM Person WHERE e_mail = $1", [userObject.e_mail])
+            const results = await pool.query('SELECT e_mail FROM "OnlineStore"."Person" WHERE e_mail = $1', [userObject.e_mail])
 
             if (results.rows.length >= 1) {
                 return new Response(JSON.stringify({error: "Account with email already in use"}), { status: 400, headers: headersCORS})
             } else {
                 const hashedPasskey = await bcrypt.hash(userObject.passKey)
-                await pool.query("INSERT INTO Person (first_name, last_name, e_mail, address, city, country, phoneNumber, passKey)VALUES ($1, $2, $3, $4, $5, $6, $7, $8)", [userObject.first_name, userObject.last_name, userObject.e_mail, userObject.address, userObject.city, userObject.country, userObject.phoneNumber, hashedPasskey]);
+                await pool.query('INSERT INTO "OnlineStore"."Person" (first_name, last_name, e_mail, address, city, country, phoneNumber, passKey)VALUES ($1, $2, $3, $4, $5, $6, $7, $8)', [userObject.first_name, userObject.last_name, userObject.e_mail, userObject.address, userObject.city, userObject.country, userObject.phoneNumber, hashedPasskey]);
                 return new Response(JSON.stringify({firstName: userObject.first_name, lastName: userObject.last_name}), {status: 200, headers: headersCORS});
             }
         } catch (err) {
@@ -94,5 +93,6 @@ Deno.serve(async function handler (request) {
         }
 
     }
-        return serveDir(request, { fsRoot: "../Frontend" })
+
+    return serveDir(request, { fsRoot: "../Frontend" })
 });

@@ -3,7 +3,7 @@
 export class Register {
 
     static forbiddenNameValues = ["!", "@", "#", "¤", "%", "&", "/", "(", ")", "=", "?", "`", "$", "€", "{", "}"];
-    static forcedEmailValue = ["@gmail.com", "@me.com", "@hotmail.com", "@outlook.com", "@yahoo.com", "@icloud.com"]
+    static forcedEmailValue = ["@gmail.com", "@me.com", "@hotmail.com", "@outlook.com", "@yahoo.com", "@icloud.com", "@mau.se"]
 
     static forcedPasswordValues = ["!", "@", "#", "¤", "%", "&", "/", "(", ")", "=", "?", "`", "$", "€", "{", "}"];
 
