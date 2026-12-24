@@ -186,3 +186,19 @@
     cursor: pointer;
     opacity: 0.5;
 }
+
+.adminSelection {
+    background-color: var(--MAINCOLOR);
+    color: var(--FONTCOLORLIGHT);
+    width: 100%;
+    border-radius: 5px;
+    padding: 10px;
+    border: 1px solid var(--LIGHTMAINCOLOR);
+    font-size: 18px;
+}
+
+#productInStock {
+    color: var(--FONTCOLORLIGHT);
+    font-size: 20px;
+    margin: 0px;
+}

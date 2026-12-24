@@ -26,7 +26,7 @@ Deno.serve(async function handler (request) {
         return new Response(null, { status: 204, headers: headersCORS })
     }
 
-    if (url.pathname == "/homepage/login") {
+    if (url.pathname === "/homepage/login") {
         if (request.method !== "POST") {
             return new Response(JSON.stringify({error: "Wrong method"}), {status: 405, headers: headersCORS})
         }
@@ -42,7 +42,7 @@ Deno.serve(async function handler (request) {
             }
             
             const results = await pool.query(
-                'SELECT first_name, last_name, passKey FROM "OnlineStore"."Person" WHERE e_mail = $1', [data.e_mail]
+                'SELECT first_name, last_name, passKey, adminKey FROM "OnlineStore"."Person" WHERE e_mail = $1', [data.e_mail]
             );
         
             if (results.rows.length === 0 || !(await bcrypt.verify(data.passKey, results.rows[0].passkey))) {
@@ -52,6 +52,7 @@ Deno.serve(async function handler (request) {
                 return new Response(JSON.stringify({
                     first_name: person.first_name,
                     last_name: person.last_name,
+                    adminKey: person.adminkey
                 }), {status: 200, headers: headersCORS})
             }
 
@@ -85,13 +86,158 @@ Deno.serve(async function handler (request) {
             } else {
                 const hashedPasskey = await bcrypt.hash(userObject.passKey)
                 await pool.query('INSERT INTO "OnlineStore"."Person" (first_name, last_name, e_mail, address, city, country, phoneNumber, passKey)VALUES ($1, $2, $3, $4, $5, $6, $7, $8)', [userObject.first_name, userObject.last_name, userObject.e_mail, userObject.address, userObject.city, userObject.country, userObject.phoneNumber, hashedPasskey]);
-                return new Response(JSON.stringify({firstName: userObject.first_name, lastName: userObject.last_name}), {status: 200, headers: headersCORS});
+                return new Response(JSON.stringify({first_name: userObject.first_name, last_name: userObject.last_name}), {status: 201, headers: headersCORS});
             }
         } catch (err) {
             console.log(err, "Register error");
             return new Response(JSON.stringify({error: "Server error register"}), {status: 500, headers: headersCORS});
         }
 
+    }
+
+    if (url.pathname === "/homepage/adminTerminal/addSupplier") {
+        if (request.method !== "POST") {
+            return new Response(JSON.stringify({error: "Wrong method"}), { status: 405, headers: headersCORS})
+        }
+        const contentType = request.headers.get("Content-Type")
+        if (!contentType?.includes("application/json")) {
+            return new Response(JSON.stringify({ error: "Content-type must be application/json" }), { status: 415, headers: headersCORS})
+        }
+        try {
+
+            const data = await request.json();
+            const dataFields = [data.supplierName, data.supplierPhone, data.supplierAddress];
+            if (dataFields.some(obj => typeof obj !== "string")) {
+                return new Response(JSON.stringify({error: "Inputdata needs to be string format"}), {status: 400, headers: headersCORS})
+            };
+
+            if (data.supplierName.trim().lenght < 0 || data.supplierAddress.trim().lenght < 0) {
+                return new Response(JSON.stringify({error: "Name or address is empty"}), {status: 400, headers: headersCORS})
+            }
+
+            if (data.supplierPhone.trim().length > 15 || data.supplierPhone.trim().length < 7 || isNaN(Number(data.supplierPhone.trim()))) {
+                return new Response(JSON.stringify({error: "Phone number not valid"}), {status: 400, headers: headersCORS})
+            }
+
+            await pool.query(
+                'INSERT INTO "OnlineStore"."Supplier" (supplierName, phoneNumber, address)VALUES ($1, $2, $3)', [data.supplierName, data.supplierPhone, data.supplierAddress]
+            )
+            return new Response(JSON.stringify({success: "Supplier added to database"}), {status: 201, headers: headersCORS})
+
+        } catch (err) {
+            console.log(err, "Add supplier error");
+            return new Response(JSON.stringify({error: "Supplier add error"}), {status: 500, headers: headersCORS})
+        }
+    }
+
+    if (url.pathname === "/suppliers") {
+        if (request.method !== "GET") {
+            return new Response(JSON.stringify({error: "Wrong method"}), {status: 405, headers: headersCORS})
+        }
+
+        try {
+            const supplierResults = await pool.query(
+                'SELECT supplierId, supplierName, address FROM "OnlineStore"."Supplier"'
+            );
+
+            return new Response(JSON.stringify({supplierArray: supplierResults.rows}), {status: 200, headers: headersCORS})
+
+        } catch (err) {
+            console.log(err, "Failed to retrieve suppliers");
+            return new Response(JSON.stringify({error: "Server error get suppliers"}), {status: 500, headers: headersCORS})
+        }
+
+    }
+
+    if (url.pathname === "/homepage/adminTerminal/addProduct") {
+        if (request.method !== "POST") {
+            return new Response(JSON.stringify({error: "Wrong method"}), { status: 405, headers: headersCORS})
+        }
+        const contentType = request.headers.get("Content-Type")
+        if (!contentType?.includes("application/json")) {
+            return new Response(JSON.stringify({ error: "Content-type must be application/json" }), { status: 415, headers: headersCORS})
+        }
+
+        try {
+
+            const data = await request.json()
+
+            const dataFields = [data.productDescription, data.productSupplierSelectionId, data.productQuantity, data.productPrice]
+
+            if (dataFields.some(value => typeof value !== "string" || value.trim().length === 0)) {
+                return new Response(JSON.stringify({error: "Inputdata needs to be string format and filled in"}), {status: 400, headers: headersCORS})
+            }
+
+            if (isNaN(Number(data.productQuantity.trim())) || isNaN(Number(data.productPrice.trim()))) {
+                return new Response(JSON.stringify({error: "Quantity or price does not contain only integers"}), {status: 400, headers: headersCORS})
+            }
+
+            let descriptionResults = await pool.query(
+                'INSERT INTO "OnlineStore"."ProductDescription" (productName) VALUES ($1) RETURNING CODE', [data.productDescription]
+            );
+
+            let productDescriptionCode = descriptionResults.rows[0].code;
+
+            await pool.query(
+                'INSERT INTO "OnlineStore"."Product" (descriptionCode, supplierId, quantity, basePrice) VALUES ($1, $2, $3, $4)', [productDescriptionCode, data.productSupplierSelectionId, data.productQuantity, data.productPrice]
+            );
+
+            return new Response(JSON.stringify({success: "ProductDescription and product added"}), {status: 200, headers: headersCORS})
+            
+
+        } catch (err) {
+            console.log(err, "Add supplier error");
+            return new Response(JSON.stringify({error: "Supplier add error"}), {status: 500, headers: headersCORS})
+        }
+    }
+
+    if (url.pathname === "/products") {
+        if (request.method !== "GET") {
+            return new Response(JSON.stringify({error: "Wrong method"}), {status: 405, headers: headersCORS})
+        }
+
+        try {
+
+            let productsResult = await pool.query(
+            'SELECT p.code, d.productName, p.supplierId, s.supplierName, p.quantity FROM "OnlineStore"."Product" p JOIN "OnlineStore"."ProductDescription" d ON d.code = p.descriptionCode JOIN "OnlineStore"."Supplier" s ON s.supplierId = p.supplierId'
+            );
+
+            return new Response(JSON.stringify({productsArray: productsResult.rows}), {status: 200, headers: headersCORS})
+
+        } catch (err) {
+            console.log(err, "Failed to retrieve products");
+            return new Response(JSON.stringify({error: "Server error get products"}), {status: 500, headers: headersCORS})
+        }
+        
+    }
+
+    if (url.pathname === "/homepage/modifyProductQuantity") {
+        if (request.method !== "POST") {
+            return new Response(JSON.stringify({error: "Wrong method"}), { status: 405, headers: headersCORS})
+        }
+        const contentType = request.headers.get("Content-Type")
+        if (!contentType?.includes("application/json")) {
+            return new Response(JSON.stringify({ error: "Content-type must be application/json" }), { status: 415, headers: headersCORS})
+        }
+
+        try {
+            const data = await request.json();
+
+            if (typeof data.newQuantity !== "string" || data.newQuantity.trim().length == 0 || isNaN(Number(data.newQuantity))) {
+                return new Response(JSON.stringify({error: "Input is either empty or not a postive number"}), {status: 400, headers: headersCORS})
+            }
+
+            await pool.query(
+                'UPDATE "OnlineStore"."Product" SET quantity = $1 WHERE code = $2', [Number(data.newQuantity), Number(data.productCode)]
+            )
+
+            return new Response(JSON.stringify({success: "Successfully changed quantity"}), {status: 200, headers: headersCORS})
+
+
+        } catch (err) {
+            console.log(err, "Modify quantity error");
+            return new Response(JSON.stringify({error: "Modify quantity error"}), {status: 500, headers: headersCORS})
+        }
     }
 
     return serveDir(request, { fsRoot: "../Frontend" })

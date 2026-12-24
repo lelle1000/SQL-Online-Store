@@ -1,3 +1,4 @@
+import { revealAdminPane } from "./functions.js";
 
 const logInPopUp = document.getElementById("logInPopup")
 const logInNavButton = document.getElementById("logInNavButton")
@@ -15,8 +16,6 @@ const adminNavButton = document.getElementById("adminController")
 
 const adminTerminalPane = document.getElementById("adminTerminalPane")
 
-const addSupplierPane = document.getElementById("addSupplierPane")
-const addSupplierButton = document.getElementById("addSupplierButton")
 
 const logIn = document.getElementById("logIn")
 const emailLogInInputField = document.getElementById("emailInputLogIn")
@@ -25,6 +24,7 @@ const passwordLogInInputField = document.getElementById("passwordInputLogIn")
 const popupTitleLogin = document.getElementById("popupTitleLogin")
 
 const register = document.getElementById("register")
+
 const firstNameRegisterInputField = document.getElementById("firstNameInputRegister")
 const lastNameRegisterInputField = document.getElementById("lastNameInputRegister")
 const emailRegisterInputField = document.getElementById("emailInputRegister")
@@ -37,23 +37,55 @@ const confirmPasswordRegisterInputField = document.getElementById("confirmPasswo
 
 const popupTitleRegister = document.getElementById("popupTitleRegister")
 
+const navButtonContainerLogIn = document.getElementById("navButtonContainerLogIn")
+const navButtonContainerRegister = document.getElementById("navButtonContainerRegister")
+const navButtonContainerUser = document.getElementById("navButtonContainerUser")
 
+const userNavButton = document.getElementById("userNavButton")
+
+const shoppingItemAmount = document.getElementById("shoppingItemAmount")
+
+const supplierInputName = document.getElementById("supplierInputName")
+const supplierInputPhone = document.getElementById("supplierInputPhone")
+const supplierInputAddress = document.getElementById("supplierInputAddress")
+const addSupplierButton = document.getElementById("addSupplierButton")
+
+const addSupplierPane = document.getElementById("addSupplierPane")
+const addSupplierButtonTerminal = document.getElementById("addSupplierButtonTerminal")
+
+const addProductPane = document.getElementById("addProductPane")
+const addProductButtonTerminal = document.getElementById("addProductButtonTerminal")
+
+const descriptionInputName = document.getElementById("descriptionInputName")
+const productSupplierSelection = document.getElementById("productSupplierSelection")
+const productInputQuantity = document.getElementById("productInputQuantity")
+const productInputPrice = document.getElementById("productInputPrice")
+
+const addProductButton = document.getElementById("addProductButton")
+
+const productQuantityPane = document.getElementById("productQuantityPane")
+const increaseDecreaseProductButtonTerminal = document.getElementById("increaseDecreaseProductButtonTerminal")
+
+const chooseProductSelection = document.getElementById("chooseProductSelection")
+const productInStock = document.getElementById("productInStock")
+const changeQuantityButton = document.getElementById("changeQuantityButton")
+const productInputNewQuantity = document.getElementById("productInputNewQuantity")
 
 closePopUpButton.forEach(button => {
     button.addEventListener("click", (event) => {
-    const target = event.currentTarget.closest(".POPUP")
-
-    target.classList.add("HIDE")
-    target.classList.remove("REVEAL")
-});
+        const target = event.currentTarget.closest(".POPUP")
+        
+        target.classList.add("HIDE")
+        target.classList.remove("REVEAL")
+    });
 });
 
 popUpBackStep.forEach(button => {
     button.addEventListener("click", (event) => {
-    const target = event.currentTarget.closest(".popUpPane")
-
-    target.classList.add("HIDE")
-    target.classList.remove("REVEAL")
+        const target = event.currentTarget.closest(".popUpPane")
+        
+        target.classList.add("HIDE")
+        target.classList.remove("REVEAL")
 
     adminTerminalPane.classList.add("REVEAL")
     adminTerminalPane.classList.remove("HIDE")
@@ -119,53 +151,207 @@ adminNavButton.addEventListener("click", () => {
     logInPopUp.classList.remove("REVEAL")
 })
 
-addSupplierButton.addEventListener("click", () => {
-    addSupplierPane.classList.add("REVEAL")
-    addSupplierPane.classList.remove("HIDE")
-
-    adminTerminalPane.classList.add("HIDE")
-    adminTerminalPane.classList.remove("REVEAL")
-})
-
-
 logIn.addEventListener("click", async () => {
-    const originalColor = popupTitleLogin.style.color
-    const originalText = popupTitleLogin.textContent
     const response = await fetch("http://localhost:8000/homepage/login", {
         method: "POST",
         body: JSON.stringify({e_mail: emailLogInInputField.value, passKey: passwordLogInInputField.value}),
         headers: { "Content-Type": "application/json" }
     });
     const resourceBody = await response.json();
-    if (response.status !== 200) {
-        popupTitleLogin.textColor = "red"
-        popupTitleLogin.textContent = "Wrong email or password"
-        setTimeout(() => {
-            popupTitleLogin.style.color = originalColor
-            popupTitleLogin.textContent = originalText
-        }, 4000);
-        return;
+
+    if (response.status === 200) {
+
+        if (resourceBody.adminKey === true) {
+            adminNavButton.classList.add("REVEAL")
+            adminNavButton.classList.remove("HIDE")
+        }
+
+        logInPopUp.style.border = "1px solid green"
+        emailLogInInputField.value = ""
+        passwordLogInInputField.value = ""
+        let success = setTimeout(() => {
+            logInPopUp.style.border = ""
+            logInPopUp.classList.add("HIDE")
+            logInPopUp.classList.remove("REVEAL")
+            navButtonContainerRegister.classList.add("HIDE")
+            navButtonContainerRegister.classList.remove("REVEAL")
+            navButtonContainerLogIn.classList.add("HIDE")
+            navButtonContainerLogIn.classList.remove("REVEAL")
+            navButtonContainerUser.classList.add("REVEAL")
+            navButtonContainerUser.classList.remove("HIDE")
+            userNavButton.textContent = `${resourceBody.first_name} ${resourceBody.last_name}`
+        }, 2000);
+    } else {
+        logInPopUp.style.border = "1px solid red"
+        let fail = setTimeout(() => {
+            logInPopUp.style.border = ""
+        }, 2000);
     }
 
 })
 
 register.addEventListener("click", async () => {
-    const originalColor = popupTitleRegister.style.color
-    const originalText = popupTitleRegister.textContent
+    
     const response = await fetch("http://localhost:8000/homepage/register", {
         method: "POST",
         body: JSON.stringify({first_name: firstNameRegisterInputField.value, last_name: lastNameRegisterInputField.value, e_mail: emailRegisterInputField.value, address: addressInputRegister.value, city: cityInputRegister.value, country: countryInputRegister.value, phoneNumber: phoneNumberInputRegister.value, passKey: passwordRegisterInputField.value, confirmPassKey: confirmPasswordRegisterInputField.value}),
         headers: { "Content-Type": "application/json" }
     });
-    const resourceBody = await response.json();
-    if (response.status !== 200) {
-        popupTitleRegister.textColor = "red"
-        popupTitleRegister.textContent = "Account already exist with that phone number or email"
-        setTimeout(() => {
-            popupTitleRegister.style.color = originalColor
-            popupTitleRegister.textContent = originalText
-        }, 4000);
-        return;
+    
+    const resourceBody = await response.json();  
+    
+     
+    if (response.status === 201) {
+
+        registerPopUp.style.border = "1px solid green"
+        firstNameRegisterInputField.value = "";
+        lastNameRegisterInputField.value = "";
+        emailRegisterInputField.value = "";
+        addressInputRegister.value = "";
+        cityInputRegister.value = "";
+        countryInputRegister.value = "";
+        phoneNumberInputRegister.value = "";
+        passwordRegisterInputField.value = "";
+        confirmPasswordRegisterInputField.value = "";
+        let success = setTimeout(() => {
+            registerPopUp.style.border = ""
+            registerPopUp.classList.add("HIDE")
+            registerPopUp.classList.remove("REVEAL")
+            navButtonContainerRegister.classList.add("HIDE")
+            navButtonContainerRegister.classList.remove("REVEAL")
+            navButtonContainerLogIn.classList.add("HIDE")
+            navButtonContainerLogIn.classList.remove("REVEAL")
+            navButtonContainerUser.classList.add("REVEAL")
+            navButtonContainerUser.classList.remove("HIDE")
+            userNavButton.textContent = `${resourceBody.first_name} ${resourceBody.last_name}`
+
+        }, 2000);
+
+    } else {
+        registerPopUp.style.border = "1px solid red"
+        let fail = setTimeout(() => {
+            registerPopUp.style.border = ""
+        }, 2000);
     }
 
+})
+
+addSupplierButtonTerminal.addEventListener("click", () => {
+    revealAdminPane(addSupplierPane, adminTerminalPane)
+})
+
+addSupplierButton.addEventListener("click", async () => {
+    const response = await fetch("http://localhost:8000/homepage/adminTerminal/addSupplier", {
+        method: "POST",
+        body: JSON.stringify({supplierName: supplierInputName.value, supplierPhone: supplierInputPhone.value, supplierAddress: supplierInputAddress.value}),
+        headers: { "Content-Type": "application/json" }
+    });
+    
+    if (response.status === 201) {
+        adminPopUp.style.border = "1px solid green"
+        let success = setTimeout(() => {
+            adminPopUp.style.border = ""
+            supplierInputName.value = ""
+            supplierInputPhone.value = ""
+            supplierInputAddress.value = ""
+        }, 2000);
+    } else {
+        adminPopUp.style.border = "1px solid red"
+        let fail = setTimeout(() => {
+            adminPopUp.style.border = ""
+            
+        }, 2000);
+    }
+})
+
+addProductButtonTerminal.addEventListener("click", async () => {
+    await populateSuppliers()
+    revealAdminPane(addProductPane, adminTerminalPane)
+})
+
+async function populateSuppliers() {
+    let response = await fetch("/suppliers")
+    let data = await response.json()
+
+    if (response.status === 200) {
+        data.supplierArray.forEach(supplier => {
+            productSupplierSelection.innerHTML += `<option value="${supplier.supplierid}">${supplier.suppliername} (${supplier.address})</option>`
+        });
+    } else {
+        return console.log("Failed to fetch suppliers");
+    }
+    
+}
+
+addProductButton.addEventListener("click", async () => {
+    const response = await fetch("http://localhost:8000/homepage/adminTerminal/addProduct", {
+        method: "POST",
+        body: JSON.stringify({productDescription: descriptionInputName.value, productSupplierSelectionId: productSupplierSelection.value, productQuantity: productInputQuantity.value, productPrice: productInputPrice.value}),
+        headers: { "Content-Type": "application/json" }
+    })
+
+    if (response.status === 200) {
+        adminPopUp.style.border = "1px solid green"
+        let success = setTimeout(() => {
+            adminPopUp.style.border = ""
+            descriptionInputName.value = ""
+            productSupplierSelection.value = ""
+            productInputQuantity.value = ""
+            productInputPrice.value = ""
+        }, 2000);
+    } else {
+        adminPopUp.style.border = "1px solid red"
+        let fail = setTimeout(() => {
+            adminPopUp.style.border = ""
+            
+        }, 2000);
+    }
+})
+
+increaseDecreaseProductButtonTerminal.addEventListener("click", async () => {
+    await getProducts()
+    revealAdminPane(productQuantityPane, adminTerminalPane)
+})
+
+async function getProducts() {
+    let response = await fetch("http://localhost:8000/products");
+    let data = await response.json()
+
+    if (response.status === 200) {
+        chooseProductSelection.innerHTML = "";
+        data.productsArray.forEach(product => {
+            chooseProductSelection.innerHTML += `<option data-code="${product.code}" value="${product.quantity}"> ${product.productname} (${product.suppliername})</option>`
+        });
+    } else {
+        console.log("Failed to fetch products");
+    }
+}
+
+chooseProductSelection.addEventListener("change", () => {
+    productInStock.textContent = chooseProductSelection.value;
+})
+
+changeQuantityButton.addEventListener("click", async () => {
+    let response = await fetch("http://localhost:8000/homepage/modifyProductQuantity", {
+        method: "POST",
+        body: JSON.stringify({newQuantity: productInputNewQuantity.value, productCode: chooseProductSelection.options[chooseProductSelection.selectedIndex].dataset.code}),
+        headers: {"Content-Type": "application/json"}
+    });
+
+    if (response.status === 200) {
+        await getProducts();
+        adminPopUp.style.border = "1px solid green"
+        let success = setTimeout(() => {
+            adminPopUp.style.border = ""
+            chooseProductSelection.value = ""
+            productInStock.textContent = ""
+            productInputNewQuantity.value = "";
+        }, 2000);
+    } else {
+        adminPopUp.style.border = "1px solid red"
+        let fail = setTimeout(() => {
+            adminPopUp.style.border = ""
+            
+        }, 2000);
+    }
 })

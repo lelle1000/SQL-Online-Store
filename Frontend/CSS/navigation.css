@@ -26,7 +26,8 @@
 
 .navButton {
     height: 50%;
-    width: 125px;
+    width: fit-content;
+    min-width: 125px;
     border-radius: 10px;
     border: 0;
     color: var(--FONTCOLORLIGHT);
@@ -53,6 +54,10 @@
     align-items: center;
 }
 
+#leftNav {
+    display: flex;
+}
+
 #storeNavButton {
     background-color: var(--MAINCOLOR);
     color: var(--FONTCOLORLIGHT);
@@ -62,4 +67,38 @@
     width: fit-content;
     background-color: var(--MAINCOLOR);
     color: var(--FONTBLUE);
+}
+
+#userNavButton {
+    background-color: var(--MAINCOLOR);
+}
+
+#shoppingBagNavButton {
+    background-color: var(--MAINCOLOR);
+    min-width: fit-content;
+    position: relative;
+}
+
+#shoppingBagNavButton:hover .blackBag {
+    display: none;
+}
+
+#shoppingBagNavButton:hover .whiteBag {
+    display: flex;
+}
+
+.whiteBag {
+    display: none;
+}
+
+#shoppingBagNavButton img {
+    height: 40px;
+}
+
+#shoppingItemAmount {
+    position: absolute;
+    top: 60%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 14px;
 }

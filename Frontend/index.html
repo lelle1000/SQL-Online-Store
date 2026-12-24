@@ -27,7 +27,7 @@
             </div>
             <div class="popUpTextPair">
                 <h3>Password</h3>
-                <input id="passwordInputLogIn" type="text">
+                <input id="passwordInputLogIn" type="password">
             </div>
             <div class="popupInformation">If you are missing an account click <span id="loginPopupClickHere">here</span></div>
             <div class="interactionButtonContainer">
@@ -87,6 +87,15 @@
         </div>
     </div>
 
+    <div id="accountSettings" class="HIDE"> 
+        <div>
+            <button>Orders</button>
+        </div>
+        <div>
+            <button>Delete Account</button>
+        </div>
+    </div>
+
     <div class="POPUP HIDE adminPopUpContainer" id="adminPopUp">
 
         <div class="popUpPane" id="adminTerminalPane">
@@ -98,27 +107,27 @@
                 Admin Terminal
             </div>
             <div id="adminTerminalButtons">
-                <button id="addSupplierButton">Add Supplier</button>
+                <button id="addSupplierButtonTerminal">Add Supplier</button>
            
-                <button id="addProductButton">Add Product</button>
+                <button id="addProductButtonTerminal">Add Product</button>
            
-                <button id="increaseDecreaseProductButton">Increase/Decrease Product</button>
+                <button id="increaseDecreaseProductButtonTerminal">Increase/Decrease Product</button>
           
-                <button id="deleteProductButton">Delete Product</button>
+                <button id="deleteProductButtonTerminal">Delete Product</button>
           
-                <button id="findProductButton">Find Product</button>
+                <button id="findProductButtonTerminal">Find Product</button>
            
-                <button id="addDiscountButton">Add Discount</button>
+                <button id="addDiscountButtonTerminal">Add Discount</button>
            
-                <button id="applyDiscountButton">Apply discount</button>
+                <button id="applyDiscountButtonTerminal">Apply discount</button>
          
-                <button id="discountHistoryButton">Discount History</button>
+                <button id="discountHistoryButtonTerminal">Discount History</button>
             
-                <button id="seeNewOrdersButton">See New Orders</button>
+                <button id="seeNewOrdersButtonTerminal">See New Orders</button>
           
-                <button id="highestOrderQuantiyListButton">Highest Order Quantity List</button>
+                <button id="highestOrderQuantiyListButtonTerminal">Highest Order Quantity List</button>
           
-                <button id="setNewDateButton">Set New Date</button>
+                <button id="setNewDateButtonTerminal">Set New Date</button>
             </div>
         </div>
 
@@ -130,11 +139,7 @@
                 <button class="closePopUp">X</button>
             </div>
             <div class="popUpTitle">
-                Add supplier
-            </div>
-            <div class="popUpTextPair">
-                <h3>Code</h3>
-                <input id="supplierInputCode" type="text">
+                Add Supplier
             </div>
             <div class="popUpTextPair">
                 <h3>Name</h3>
@@ -152,20 +157,89 @@
                 <button class="popUpApplyButton" id="addSupplierButton">Add supplier</button>
             </div>
         </div>
+        
+        <div class="popUpPane HIDE" id="addProductPane">
+            <div class="popUpBackStepContainer">
+                <button class="popUpBackStep">←</button>
+            </div>
+            <div class="closeButtonContainer">
+                <button class="closePopUp">X</button>
+            </div>
+            <div class="popUpTitle">
+                Add Product
+            </div>
+            <div class="popUpTextPair">
+                <h3>Product name</h3>
+                <input id="descriptionInputName" type="text">
+            </div>
+            <div class="popUpTextPair">
+                <h3>Supplier</h3>
+                <select class="adminSelection" id="productSupplierSelection"></select>
+            </div>
+            <div class="popUpTextPair">
+                <h3>Quantity</h3>
+                <input id="productInputQuantity" type="text">
+            </div>
+            <div class="popUpTextPair">
+                <h3>Price</h3>
+                <input id="productInputPrice" type="text">
+            </div>
+            <div class="interactionButtonContainer">
+                <button class="popUpApplyButton" id="addProductButton">Add Product</button>
+            </div>
+        </div>
+
+        <div class="popUpPane HIDE" id="productQuantityPane">
+            <div class="popUpBackStepContainer">
+                <button class="popUpBackStep">←</button>
+            </div>
+            <div class="closeButtonContainer">
+                <button class="closePopUp">X</button>
+            </div>
+            <div class="popUpTitle">
+                Increase/Decrease Quantity
+            </div>
+            <div class="popUpTextPair">
+                <h3>Choose Product</h3>
+                <select class="adminSelection" id="chooseProductSelection"></select>
+            </div>
+            <div class="popUpTextPair">
+                <h3>In stock</h3>
+                <p id="productInStock"></p>
+            </div>
+            <div class="popUpTextPair">
+                <h3>New Quantity</h3>
+                <input id="productInputNewQuantity" type="text">
+            </div>
+            <div class="interactionButtonContainer">
+                <button class="popUpApplyButton" id="changeQuantityButton">Change Quantity</button>
+            </div>
+        </div>
 
     </div>
+
 
     <nav id="navigationContainer">
         <div class="navButtonContainer" id="leftNav">
             <button class="navButton" id="storeNavButton">Store</button>
-            <button class="navButton" id="adminController">Admin Terminal</button>
+            <button class="navButton HIDE" id="adminController">Admin Terminal</button>
         </div>
         <div id="rightNav">
-            <div class="navButtonContainer">
+            <div class="navButtonContainer REVEAL" id="navButtonContainerLogIn">
                 <button class="navButton" id="logInNavButton">Log in</button>
             </div>
-            <div class="navButtonContainer">
+            <div class="navButtonContainer REVEAL" id="navButtonContainerRegister">
                 <button class="navButton" id="registerNavButton">Register</button>
+            </div>
+            <div class="navButtonContainer HIDE" id="navButtonContainerUser">
+                <button class="navButton" id="userNavButton">Hasse Ravelli</button>
+            </div>
+            <div class="navButtonContainer HIDE">
+                <button class="navButton" id="shoppingBagNavButton">
+                    <img class="blackBag" src="./images-fonts/shoppingBag.png" alt="Shopping bag icon">
+                    <img class="whiteBag" src="./images-fonts/shopping-bag_white.png" alt="Shopping bag icon white">
+                    <div id="shoppingItemAmount"></div>
+                </button>
             </div>
         </div>
         
@@ -180,6 +254,6 @@
         </div>
 
     </main>
-    <script src="client.js"></script>
+    <script type="module" src="client.js"></script>
 </body>
 </html>
