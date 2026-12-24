@@ -71,6 +71,12 @@ const productInStock = document.getElementById("productInStock")
 const changeQuantityButton = document.getElementById("changeQuantityButton")
 const productInputNewQuantity = document.getElementById("productInputNewQuantity")
 
+const deleteProductPane = document.getElementById("deleteProductPane")
+const deleteProductButtonTerminal = document.getElementById("deleteProductButtonTerminal")
+
+const chooseProductDeleteSelection = document.getElementById("chooseProductDeleteSelection")
+const deleteProductButton = document.getElementById("deleteProductButton")
+
 closePopUpButton.forEach(button => {
     button.addEventListener("click", (event) => {
         const target = event.currentTarget.closest(".POPUP")
@@ -309,18 +315,18 @@ addProductButton.addEventListener("click", async () => {
 })
 
 increaseDecreaseProductButtonTerminal.addEventListener("click", async () => {
-    await getProducts()
+    await getProducts(chooseProductSelection, "products")
     revealAdminPane(productQuantityPane, adminTerminalPane)
 })
 
-async function getProducts() {
+async function getProducts(selection) {
     let response = await fetch("http://localhost:8000/products");
     let data = await response.json()
 
     if (response.status === 200) {
-        chooseProductSelection.innerHTML = "";
+        selection.innerHTML = "";
         data.productsArray.forEach(product => {
-            chooseProductSelection.innerHTML += `<option data-code="${product.code}" value="${product.quantity}"> ${product.productname} (${product.suppliername})</option>`
+            selection.innerHTML += `<option data-code="${product.code}" value="${product.quantity}">${product.code}: ${product.productname} (${product.suppliername}, ${product.address})</option>`
         });
     } else {
         console.log("Failed to fetch products");
@@ -332,7 +338,7 @@ chooseProductSelection.addEventListener("change", () => {
 })
 
 changeQuantityButton.addEventListener("click", async () => {
-    let response = await fetch("http://localhost:8000/homepage/modifyProductQuantity", {
+    let response = await fetch("http://localhost:8000/homepage/adminTerminal/modifyProductQuantity", {
         method: "POST",
         body: JSON.stringify({newQuantity: productInputNewQuantity.value, productCode: chooseProductSelection.options[chooseProductSelection.selectedIndex].dataset.code}),
         headers: {"Content-Type": "application/json"}
@@ -346,6 +352,47 @@ changeQuantityButton.addEventListener("click", async () => {
             chooseProductSelection.value = ""
             productInStock.textContent = ""
             productInputNewQuantity.value = "";
+        }, 2000);
+    } else {
+        adminPopUp.style.border = "1px solid red"
+        let fail = setTimeout(() => {
+            adminPopUp.style.border = ""
+            
+        }, 2000);
+    }
+})
+
+deleteProductButtonTerminal.addEventListener("click", async () => {
+    await getProducts(chooseProductDeleteSelection)
+    revealAdminPane(deleteProductPane, adminTerminalPane)
+})
+
+async function getRemoveableProducts(selection) {
+    let response = await fetch("http://localhost:8000/removeableProducts");
+    let data = await response.json()
+
+    if (response.status === 200) {
+        selection.innerHTML = "";
+        data.productsArray.forEach(product => {
+            selection.innerHTML += `<option data-code="${product.code}" value="${product.quantity}">${product.code}: ${product.productname} (${product.suppliername}, ${product.address})</option>`
+        });
+    } else {
+        console.log("Failed to fetch products");
+    }
+}
+
+deleteProductButton.addEventListener("click", async () => {
+    const response = await fetch("http://localhost:8000/homepage/adminTerminal/deleteProduct", {
+        method: "DELETE",
+        body: JSON.stringify({currentProductCode: chooseProductDeleteSelection.options[chooseProductDeleteSelection.selectedIndex].dataset.code}),
+        headers: {"Content-Type": "application/json"}
+    })
+
+    if (response.status === 200) {
+        await getRemoveableProducts(chooseProductDeleteSelection);
+        adminPopUp.style.border = "1px solid green"
+        let success = setTimeout(() => {
+            adminPopUp.style.border = ""
         }, 2000);
     } else {
         adminPopUp.style.border = "1px solid red"

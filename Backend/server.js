@@ -197,9 +197,8 @@ Deno.serve(async function handler (request) {
         }
 
         try {
-
             let productsResult = await pool.query(
-            'SELECT p.code, d.productName, p.supplierId, s.supplierName, p.quantity FROM "OnlineStore"."Product" p JOIN "OnlineStore"."ProductDescription" d ON d.code = p.descriptionCode JOIN "OnlineStore"."Supplier" s ON s.supplierId = p.supplierId'
+            'SELECT p.code, d.productName, p.supplierId, s.supplierName, s.address, p.quantity FROM "OnlineStore"."Product" p JOIN "OnlineStore"."ProductDescription" d ON d.code = p.descriptionCode JOIN "OnlineStore"."Supplier" s ON s.supplierId = p.supplierId'
             );
 
             return new Response(JSON.stringify({productsArray: productsResult.rows}), {status: 200, headers: headersCORS})
@@ -208,10 +207,9 @@ Deno.serve(async function handler (request) {
             console.log(err, "Failed to retrieve products");
             return new Response(JSON.stringify({error: "Server error get products"}), {status: 500, headers: headersCORS})
         }
-        
     }
 
-    if (url.pathname === "/homepage/modifyProductQuantity") {
+    if (url.pathname === "/homepage/adminTerminal/modifyProductQuantity") {
         if (request.method !== "POST") {
             return new Response(JSON.stringify({error: "Wrong method"}), { status: 405, headers: headersCORS})
         }
@@ -237,6 +235,47 @@ Deno.serve(async function handler (request) {
         } catch (err) {
             console.log(err, "Modify quantity error");
             return new Response(JSON.stringify({error: "Modify quantity error"}), {status: 500, headers: headersCORS})
+        }
+    }
+
+    if (url.pathname === "/removeableProducts") {
+        if (request.method !== "GET") {
+            return new Response(JSON.stringify({error: "Wrong method"}), {status: 405, headers: headersCORS})
+        }
+
+        try {
+            let productsResult = await pool.query(
+            'SELECT p.code, d.productName, p.supplierId, s.supplierName, s.address, p.quantity FROM "OnlineStore"."Product" p JOIN "OnlineStore"."ProductDescription" d ON d.code = p.descriptionCode JOIN "OnlineStore"."Supplier" s ON s.supplierId = p.supplierId WHERE NOT EXISTS (SELECT 1 FROM "OnlineStore"."Contains" c WHERE c.productCode = p.code)');
+
+            return new Response(JSON.stringify({productsArray: productsResult.rows}), {status: 200, headers: headersCORS})
+
+        } catch (err) {
+            console.log(err, "Failed to retrieve products");
+            return new Response(JSON.stringify({error: "Server error get products"}), {status: 500, headers: headersCORS})
+        }
+    }
+
+    if (url.pathname === "/homepage/adminTerminal/deleteProduct") {
+        if (request.method !== "DELETE") {
+             return new Response(JSON.stringify({error: "Wrong method"}), {status: 405, headers: headersCORS})
+        }
+        const contentType = request.headers.get("Content-Type")
+        if (!contentType?.includes("application/json")) {
+            return new Response(JSON.stringify({ error: "Content-type must be application/json" }), { status: 415, headers: headersCORS})
+        }
+
+        try {
+            const data = await request.json()
+
+            await pool.query(
+                'DELETE FROM "OnlineStore"."Product" WHERE code = $1', [data.currentProductCode]
+            )
+
+            return new Response(JSON.stringify({Success: "Successfully removed a product"}), {status: 200, headers: headersCORS})
+
+        } catch (err) {
+            console.log(err, "Failed to delete a product");
+            return new Response(JSON.stringify({error: "Server error delete product"}), {status: 500, headers: headersCORS})
         }
     }
 
