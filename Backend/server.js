@@ -279,5 +279,23 @@ Deno.serve(async function handler (request) {
         }
     }
 
+    if (url.pathname === "/homepage/adminTerminal/searchProduct") {
+        if (request.method !== "GET") {
+            return new Response(JSON.stringify({error: "Wrong method"}), {status: 405, headers: headersCORS})
+        }
+
+        try {
+            let searchValue = url.searchParams.get("search") === null ? "" : url.searchParams.get("search").trim();
+            let productsResult = await pool.query(
+                'SELECT p.code, d.productName, s.supplierName, s.address, p.quantity, p.basePrice FROM "OnlineStore"."Product" p JOIN "OnlineStore"."ProductDescription" d ON d.code = p.descriptionCode JOIN "OnlineStore"."Supplier" s ON s.supplierId = p.supplierId WHERE p.code::text ILIKE $1 OR d.productName ILIKE $1 OR s.supplierName ILIKE $1', [`%${searchValue}%`]
+            );
+            return new Response(JSON.stringify({productArray: productsResult.rows}), {status: 200, headers: headersCORS})
+        } catch (err) {
+            console.log(err, "Failed to search for a product");
+            return new Response(JSON.stringify({error: "Server error search product"}), {status: 500, headers: headersCORS})
+        }
+
+    }
+
     return serveDir(request, { fsRoot: "../Frontend" })
 });

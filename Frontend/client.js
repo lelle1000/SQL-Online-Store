@@ -77,6 +77,19 @@ const deleteProductButtonTerminal = document.getElementById("deleteProductButton
 const chooseProductDeleteSelection = document.getElementById("chooseProductDeleteSelection")
 const deleteProductButton = document.getElementById("deleteProductButton")
 
+const searchProductPane = document.getElementById("searchProductPane")
+const findProductButtonTerminal = document.getElementById("findProductButtonTerminal")
+
+const searchProductAdminInput = document.getElementById("searchProductAdminInput")
+
+const productSearchNameAdmin = document.getElementById("productSearchNameAdmin")
+const productSearchIdAdmin = document.getElementById("productSearchIdAdmin")
+const productSearchQuantityAdmin = document.getElementById("productSearchQuantityAdmin")
+const productSearchPriceAdmin = document.getElementById("productSearchPriceAdmin")
+const productSearchSupplierAdmin = document.getElementById("productSearchSupplierAdmin")
+
+const searchProductListAdminContainer = document.getElementById("searchProductListAdminContainer")
+
 closePopUpButton.forEach(button => {
     button.addEventListener("click", (event) => {
         const target = event.currentTarget.closest(".POPUP")
@@ -345,7 +358,7 @@ changeQuantityButton.addEventListener("click", async () => {
     });
 
     if (response.status === 200) {
-        await getProducts();
+        await getProducts(chooseProductSelection);
         adminPopUp.style.border = "1px solid green"
         let success = setTimeout(() => {
             adminPopUp.style.border = ""
@@ -401,4 +414,45 @@ deleteProductButton.addEventListener("click", async () => {
             
         }, 2000);
     }
+})
+
+findProductButtonTerminal.addEventListener("click", async () => {
+    revealAdminPane(searchProductPane, adminTerminalPane)
+})
+
+let latestSearch = 0;
+async function searchProducts(currentSearch) {
+    const thisSearch = ++latestSearch;
+    const response = await fetch(`http://localhost:8000/homepage/adminTerminal/searchProduct?search=${encodeURIComponent(currentSearch)}`);
+    if (response.status !== 200) {
+        return;
+    } else {
+        const data = await response.json();
+        if (thisSearch !== latestSearch) {
+            return;
+        }
+
+        searchProductListAdminContainer.innerHTML = ""
+        for (const p of data.productArray) {
+            let item = document.createElement("li")
+            item.classList.add("searchListItem");
+            item.textContent = `${p.code}: ${p.productname} (${p.suppliername})`
+            searchProductListAdminContainer.append(item)
+            
+            item.addEventListener("click", () => {
+                productSearchNameAdmin.textContent = p.productname;
+                productSearchIdAdmin.textContent = p.code;
+                productSearchQuantityAdmin.textContent = p.quantity;
+                productSearchPriceAdmin.textContent = p.baseprice;
+                productSearchSupplierAdmin.textContent = `${p.suppliername} (${p.address})`;
+                searchProductAdminInput.value = ""
+                searchProductListAdminContainer.innerHTML = ""
+            })
+        }
+    }
+}
+
+searchProductAdminInput.addEventListener("input", async () => {
+    await searchProducts(searchProductAdminInput.value)
+
 })

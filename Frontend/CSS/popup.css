@@ -197,8 +197,32 @@
     font-size: 18px;
 }
 
-#productInStock {
+.popUpTextPair p {
     color: var(--FONTCOLORLIGHT);
     font-size: 20px;
+    margin: 5px 0px;
+}
+
+#searchProductListAdminContainer {
+    height: 100px;
+    overflow-y: auto;
+}
+
+.searchListItem {
+    color: var(--FONTCOLORLIGHT);
+    background-color: var(--LIGHTMAINCOLOR);
+    font-size: 20px;
     margin: 0px;
+    padding: 5px 10px;
+    border: 1px solid var(--MAINCOLOR);
+    list-style: none;
+}
+
+.searchListItem:hover {
+    cursor: pointer;
+    background-color: var(--MAINCOLOR);
+}
+
+#searchListAdminContainer {
+    z-index: 1000;
 }
