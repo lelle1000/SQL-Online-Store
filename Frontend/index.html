@@ -119,7 +119,7 @@
            
                 <button id="addDiscountButtonTerminal">Add Discount</button>
            
-                <button id="applyDiscountButtonTerminal">Apply discount</button>
+                <button id="applyDiscountButtonTerminal">Apply Discount</button>
          
                 <button id="discountHistoryButtonTerminal">Discount History</button>
             
@@ -252,11 +252,11 @@
             </div>
             <div class="popUpTextPair">
                 <h3>Product Id</h3>
-                <p id="productSearchNameAdmin"></p>
+                <p id="productSearchIdAdmin"></p>
             </div>
             <div class="popUpTextPair">
                 <h3>Product Name</h3>
-                <p id="productSearchIdAdmin"></p>
+                <p id="productSearchNameAdmin"></p>
             </div>
             <div class="popUpTextPair">
                 <h3>In Stock</h3>
@@ -272,8 +272,79 @@
             </div>
         </div>
 
-    </div>
+        <div class="popUpPane HIDE" id="addDiscountPane">
+            <div class="popUpBackStepContainer">
+                <button class="popUpBackStep">←</button>
+            </div>
+            <div class="closeButtonContainer">
+                <button class="closePopUp">X</button>
+            </div>
+            <div class="popUpTitle">
+                Create a Discount
+            </div>
+            <div class="popUpTextPair">
+                <h3>Discount Name</h3>
+                <input id="discountCreationNameInput" type="text">
+            </div>
+            <div class="interactionButtonContainer">
+                <button class="popUpApplyButton" id="createDiscountButton">Create Discount</button>
+            </div>
+        </div>
 
+        <div class="popUpPane HIDE" id="applyDiscountPane">
+            <div class="popUpBackStepContainer">
+                <button class="popUpBackStep">←</button>
+            </div>
+            <div class="closeButtonContainer">
+                <button class="closePopUp">X</button>
+            </div>
+            <div class="popUpTitle">
+                Apply a Discount
+            </div>
+            <div class="popUpTextPair">
+                <h3>Choose Discount</h3>
+                <select class="adminSelection" id="chooseDiscountApplySelection"></select>
+            </div>
+            <div class="popUpTextPair">
+                <h3>Choose Product</h3>
+                <select class="adminSelection" id="chooseProductApplySelection"></select>
+            </div>
+            <div class="popUpTextPair dynamic" >
+                <h3>Selected Products</h3>
+                <div id="selectedDiscountProducts">
+                </div>
+            </div>
+            <div class="popUpTextPair">
+                <h3>Percentage Off</h3>
+                <input id="discountPercentageInput" type="text">
+            </div>
+            <div class="popUpTextPair">
+                <h3>Start Date</h3>
+                <input id="discountStartDateInput" type="date">
+            </div>
+            <div class="popUpTextPair">
+                <h3>End date</h3>
+                <input id="discountEndDateInput" type="date">
+            </div>
+            <div class="interactionButtonContainer">
+                <button class="popUpApplyButton" id="applyDiscountButton">Apply Discount</button>
+            </div>
+        </div>
+
+        <div class="popUpPane HIDE" id="discountHistoryPane">
+            <div class="popUpBackStepContainer">
+                <button class="popUpBackStep">←</button>
+            </div>
+            <div class="closeButtonContainer">
+                <button class="closePopUp">X</button>
+            </div>
+            <div class="popUpTitle">
+                Discount History
+            </div>
+            <div class="popUpTextPair" id="discountHistoryContainer">
+            </div>
+        </div>
+    </div>
 
     <nav id="navigationContainer">
         <div class="navButtonContainer" id="leftNav">

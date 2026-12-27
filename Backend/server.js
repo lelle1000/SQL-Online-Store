@@ -111,7 +111,7 @@ Deno.serve(async function handler (request) {
                 return new Response(JSON.stringify({error: "Inputdata needs to be string format"}), {status: 400, headers: headersCORS})
             };
 
-            if (data.supplierName.trim().lenght < 0 || data.supplierAddress.trim().lenght < 0) {
+            if (data.supplierName.trim().length == 0 || data.supplierAddress.trim().length == 0) {
                 return new Response(JSON.stringify({error: "Name or address is empty"}), {status: 400, headers: headersCORS})
             }
 
@@ -226,7 +226,7 @@ Deno.serve(async function handler (request) {
             }
 
             await pool.query(
-                'UPDATE "OnlineStore"."Product" SET quantity = $1 WHERE code = $2', [Number(data.newQuantity), Number(data.productCode)]
+                'UPDATE "OnlineStore"."Product" SET quantity = quantity + $1 WHERE code = $2', [Number(data.newQuantity), Number(data.productCode)]
             )
 
             return new Response(JSON.stringify({success: "Successfully changed quantity"}), {status: 200, headers: headersCORS})
@@ -268,6 +268,11 @@ Deno.serve(async function handler (request) {
             const data = await request.json()
 
             await pool.query(
+                'DELETE FROM "OnlineStore"."Covers" WHERE productCode = $1',
+                [data.currentProductCode]
+            );
+
+            await pool.query(
                 'DELETE FROM "OnlineStore"."Product" WHERE code = $1', [data.currentProductCode]
             )
 
@@ -295,6 +300,128 @@ Deno.serve(async function handler (request) {
             return new Response(JSON.stringify({error: "Server error search product"}), {status: 500, headers: headersCORS})
         }
 
+    }
+
+    if (url.pathname === "/homepage/adminTerminal/addDiscount") {
+        if (request.method !== "POST") {
+             return new Response(JSON.stringify({error: "Wrong method"}), {status: 405, headers: headersCORS})
+        }
+        const contentType = request.headers.get("Content-Type")
+        if (!contentType?.includes("application/json")) {
+            return new Response(JSON.stringify({ error: "Content-type must be application/json" }), { status: 415, headers: headersCORS})
+        }
+
+        try {
+            let data = await request.json()
+
+            if (typeof data.discountName !== "string" || data.discountName.trim().length <= 0) {
+                return new Response(JSON.stringify({error: "Input is either empty or not a string"}), {status: 400, headers: headersCORS})
+            }
+
+            await pool.query(
+                'INSERT INTO "OnlineStore"."Discount" (reason) VALUES ($1)', [data.discountName.trim()]
+            );
+
+            return new Response(JSON.stringify({success: "Successfully added a discount"}), {status: 200, headers: headersCORS})
+
+        } catch (err) {
+            console.log(err, "Failed to add Discount");
+            return new Response(JSON.stringify({error: "Server error add Discount"}), {status: 500, headers: headersCORS})
+        }
+    }
+
+    if (url.pathname === "/discounts") {
+        if (request.method !== "GET") {
+            return new Response(JSON.stringify({error: "Wrong method"}), {status: 405, headers: headersCORS})
+        }
+
+        try {
+            let discountResult = await pool.query(
+            'SELECT * FROM "OnlineStore"."Discount"'
+            );
+
+            return new Response(JSON.stringify({discountsArray: discountResult.rows}), {status: 200, headers: headersCORS})
+
+        } catch (err) {
+            console.log(err, "Failed to retrieve discounts");
+            return new Response(JSON.stringify({error: "Server error get discounts"}), {status: 500, headers: headersCORS})
+        }
+
+    }
+
+    if (url.pathname === "/homepage/adminTerminal/applyDiscount") {
+        if (request.method !== "POST") {
+            return new Response(JSON.stringify({error: "Wrong method"}), {status: 405, headers: headersCORS})
+        }
+        const contentType = request.headers.get("Content-Type")
+        if (!contentType?.includes("application/json")) {
+            return new Response(JSON.stringify({ error: "Content-type must be application/json" }), { status: 415, headers: headersCORS})
+        }
+
+        try {
+            let data = await request.json()
+            let singleFields = [data.discountPercentage, data.startDate, data.endDate, data.discountCode]
+            let arrayField = data.codeArray;
+
+            if (singleFields.some(obj => typeof obj !== "string" || obj.trim() === "") ) {
+                return new Response(JSON.stringify({error: "Input is either empty or not a string"}), {status: 400, headers: headersCORS})
+            }
+
+            if (!Array.isArray(arrayField) || arrayField.length === 0 || arrayField.some(code => !Number.isInteger(code) || code < 1)) {
+                return new Response(JSON.stringify({ error: "Select at least one valid product" }), { status: 400, headers: headersCORS });
+            }
+
+            const checkExistingDiscounts = await pool.query(
+                'SELECT DISTINCT c.productCode FROM "OnlineStore"."Covers" c JOIN "OnlineStore"."DiscountUse" u ON u.discountUseId = c.discountUseId WHERE c.productCode = ANY ($1) AND u.start_date <= $3 AND u.end_date >= $2', [arrayField, data.startDate, data.endDate]
+            );
+
+            if (checkExistingDiscounts.rows.length > 0) {
+                const codes = checkExistingDiscounts.rows.map(row => row.productcode).join(", ");
+                return new Response(JSON.stringify({ error: `Already discounted in that period: ${codes}` }), { status: 409, headers: headersCORS });
+            }
+
+            const discountUseObj = await pool.query(
+                'INSERT INTO "OnlineStore"."DiscountUse" (code, start_date, end_date, percentageOff) VALUES ($1, $2, $3, $4) RETURNING discountUseId', [data.discountCode, data.startDate, data.endDate, Number(data.discountPercentage)]
+            );
+
+            for (const productCode of arrayField) {
+                await pool.query(
+                    'INSERT INTO "OnlineStore"."Covers" (discountUseId, productCode) VALUES ($1, $2)', [discountUseObj.rows[0].discountuseid, productCode]
+                );
+            }
+
+            return new Response(JSON.stringify({success: "Successfully applied discount"}), {status: 200, headers: headersCORS})
+
+        } catch (err) {
+            console.log(err, "Failed to apply Discount");
+            return new Response(JSON.stringify({error: "Server error apply Discount"}), {status: 500, headers: headersCORS})
+        }
+        
+    }
+
+    if (url.pathname === "/homepage/adminTerminal/discountHistory") {
+        if (request.method !== "GET") {
+            return new Response(JSON.stringify({error: "Wrong method"}), {status: 405, headers: headersCORS})
+        }
+
+        try {
+
+            let data = await pool.query(
+                'SELECT c.discountUseId, c.productCode, pd.productName, p.basePrice, du.start_date::text, du.end_date::text, du.percentageOff, d.reason FROM "OnlineStore"."Covers" c JOIN "OnlineStore"."Product" p ON p.code = c.productCode JOIN "OnlineStore"."ProductDescription" pd ON pd.code = p.descriptionCode JOIN "OnlineStore"."DiscountUse" du ON du.discountUseId = c.discountUseId JOIN "OnlineStore"."Discount" d ON d.code = du.code' 
+            );
+
+            if (data.rows.length === 0) {
+                return new Response(JSON.stringify({error: "No discount history"}), {status: 409, headers: headersCORS})
+            }
+
+            return new Response(JSON.stringify({infoArray: data.rows}), {status: 200, headers: headersCORS})
+
+
+
+        } catch (err) {
+            console.log(err, "Failed to fetch Discount History");
+            return new Response(JSON.stringify({error: "Server error Discount History"}), {status: 500, headers: headersCORS})
+        }
     }
 
     return serveDir(request, { fsRoot: "../Frontend" })

@@ -226,3 +226,53 @@
 #searchListAdminContainer {
     z-index: 1000;
 }
+
+.dynamic {
+    height: fit-content;
+}
+
+#selectedDiscountProducts div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid var(--MAINCOLOR);
+    background-color: var(--LIGHTMAINCOLOR);
+}
+
+#selectedDiscountProducts div button{
+    background-color: var(--FONTRED);
+    border: 1px solid var(--MAINCOLOR);
+    border-radius: 3px;
+    color: var(--FONTCOLORLIGHT);
+    font-weight: bold;
+}
+
+#selectedDiscountProducts div button:hover{
+    cursor: pointer;
+    opacity: 0.5;
+}
+
+#discountHistoryContainer div {
+    font-size: 18px;
+    color: var(--FONTCOLORLIGHT);
+    background-color: var(--LIGHTMAINCOLOR);
+    border: 1px solid var(--MAINCOLOR);
+    padding: 10px;
+    margin-bottom: 5px;
+}
+
+#discountPercentageSpan {
+    color: var(--FONTRED);   
+}
+
+#discountTitleSpan {
+    color: var(--FONTBLUE);
+}
+
+.discountDateSpan {
+    color: var(--FONTGREEN)
+}
+
+#discountNewPriceSpan {
+    color: var(--FANCY);
+}

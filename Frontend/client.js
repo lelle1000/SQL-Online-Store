@@ -90,6 +90,28 @@ const productSearchSupplierAdmin = document.getElementById("productSearchSupplie
 
 const searchProductListAdminContainer = document.getElementById("searchProductListAdminContainer")
 
+const addDiscountPane = document.getElementById("addDiscountPane")
+const addDiscountButtonTerminal = document.getElementById("addDiscountButtonTerminal")
+
+const discountCreationNameInput = document.getElementById("discountCreationNameInput")
+const createDiscountButton = document.getElementById("createDiscountButton")
+
+const applyDiscountPane = document.getElementById("applyDiscountPane")
+const applyDiscountButtonTerminal = document.getElementById("applyDiscountButtonTerminal")
+
+const chooseDiscountApplySelection = document.getElementById("chooseDiscountApplySelection")
+const chooseProductApplySelection = document.getElementById("chooseProductApplySelection")
+const discountPercentageInput = document.getElementById("discountPercentageInput")
+const selectedDiscountProducts = document.getElementById("selectedDiscountProducts")
+const discountStartDateInput = document.getElementById("discountStartDateInput")
+const discountEndDateInput = document.getElementById("discountEndDateInput")
+const applyDiscountButton = document.getElementById("applyDiscountButton")
+
+const discountHistoryPane = document.getElementById("discountHistoryPane")
+const discountHistoryButtonTerminal = document.getElementById("discountHistoryButtonTerminal")
+
+const discountHistoryContainer = document.getElementById("discountHistoryContainer")
+
 closePopUpButton.forEach(button => {
     button.addEventListener("click", (event) => {
         const target = event.currentTarget.closest(".POPUP")
@@ -328,7 +350,7 @@ addProductButton.addEventListener("click", async () => {
 })
 
 increaseDecreaseProductButtonTerminal.addEventListener("click", async () => {
-    await getProducts(chooseProductSelection, "products")
+    await getProducts(chooseProductSelection)
     revealAdminPane(productQuantityPane, adminTerminalPane)
 })
 
@@ -339,7 +361,7 @@ async function getProducts(selection) {
     if (response.status === 200) {
         selection.innerHTML = "";
         data.productsArray.forEach(product => {
-            selection.innerHTML += `<option data-code="${product.code}" value="${product.quantity}">${product.code}: ${product.productname} (${product.suppliername}, ${product.address})</option>`
+            selection.innerHTML += `<option data-code="${product.code}" data-name="${product.productname}" data-supplierName="${product.suppliername}" data-address="${product.address}" value="${product.quantity}">${product.code}: ${product.productname} (${product.suppliername}, ${product.address})</option>`
         });
     } else {
         console.log("Failed to fetch products");
@@ -454,5 +476,134 @@ async function searchProducts(currentSearch) {
 
 searchProductAdminInput.addEventListener("input", async () => {
     await searchProducts(searchProductAdminInput.value)
-
 })
+
+addDiscountButtonTerminal.addEventListener("click", () => {
+    revealAdminPane(addDiscountPane, adminTerminalPane)
+})
+
+createDiscountButton.addEventListener("click", async () => {
+    const response = await fetch("http://localhost:8000/homepage/adminTerminal/addDiscount", {
+        method: "POST",
+        body: JSON.stringify({ discountName: discountCreationNameInput.value }),
+        headers: {"Content-Type": "application/json"}
+    });
+
+    if (response.status === 200) {
+        adminPopUp.style.border = "1px solid green"
+        let success = setTimeout(() => {
+            adminPopUp.style.border = ""
+            discountCreationNameInput.value = ""
+        }, 2000);
+    } else {
+        adminPopUp.style.border = "1px solid red"
+        let fail = setTimeout(() => {
+            adminPopUp.style.border = ""
+        }, 2000);
+    }
+})
+
+async function getDiscounts(selection) {
+    let response = await fetch("http://localhost:8000/discounts")
+    let data = await response.json()
+
+    if (response.status === 200) {
+        selection.innerHTML = "";
+        data.discountsArray.forEach(discount => {
+            selection.innerHTML += `<option value="${discount.code}">${discount.reason}</option>`
+        });
+    } else {
+        console.log("Failed to fetch discounts");
+    }
+}
+
+applyDiscountButtonTerminal.addEventListener("click", async () => {
+    await getDiscounts(chooseDiscountApplySelection)
+    await getProducts(chooseProductApplySelection)
+    revealAdminPane(applyDiscountPane, adminTerminalPane)
+})
+
+chooseProductApplySelection.addEventListener("change", async () => {
+    let item = chooseProductApplySelection.options[chooseProductApplySelection.selectedIndex]
+    let code = item.dataset.code;
+
+    const container = document.createElement("div");
+    container.dataset.code = code;
+
+    const text = document.createElement("p");
+    text.textContent = `${code}: ${item.dataset.name} (${item.dataset.suppliername}, ${item.dataset.address})`;
+
+    const button = document.createElement("button");
+    button.textContent = "Remove";
+    button.addEventListener("click", () => {
+        chooseProductApplySelection.add(item);
+        container.remove();
+    });
+
+    container.append(text, button);
+    selectedDiscountProducts.append(container);
+
+    item.remove();
+    chooseProductApplySelection.value = "";
+})
+
+discountStartDateInput.min = new Date().toLocaleDateString("sv-SE");
+discountEndDateInput.min = discountStartDateInput;
+
+applyDiscountButton.addEventListener("click", async () => {
+    let productCodes = []
+    let divRows = document.querySelectorAll("#selectedDiscountProducts div")
+    for (let div of divRows) {
+        productCodes.push(Number(div.dataset.code))
+    }
+
+    let discountCode = chooseDiscountApplySelection.options[chooseDiscountApplySelection.selectedIndex].value;
+
+    let response = await fetch("http://localhost:8000/homepage/adminTerminal/applyDiscount", {
+        method: "POST",
+        body: JSON.stringify({codeArray: productCodes, discountPercentage: discountPercentageInput.value, startDate: discountStartDateInput.value, endDate: discountEndDateInput.value, discountCode: discountCode}),
+        headers: {"Content-Type": "application/json"}
+    })
+
+    if (response.status === 200) {
+        adminPopUp.style.border = "1px solid green"
+        let success = setTimeout(() => {
+            adminPopUp.style.border = ""
+            discountPercentageInput.value = ""
+            for (const button of selectedDiscountProducts.querySelectorAll("button")) {
+                button.click();
+            }
+            chooseProductApplySelection.value = "";
+        }, 2000);
+    } else {
+        adminPopUp.style.border = "1px solid red"
+        let fail = setTimeout(() => {
+            adminPopUp.style.border = ""
+        }, 2000);
+    }
+})
+
+async function getDiscountHistory(container) {
+    let response = await fetch("http://localhost:8000/homepage/adminTerminal/discountHistory");
+    let data = await response.json()
+    container.innerHTML = ""
+    if (response.status === 200) {
+        for(const row of data.infoArray) {
+            let oldPrice = Number(row.baseprice) 
+            let newPrice = (oldPrice * (1 - row.percentageoff / 100)).toFixed(2);
+            container.innerHTML += `
+                <div> ${row.productcode}: ${row.productname}, <span id="discountTitleSpan">Discount</span>: ${row.reason} | <span class="discountDateSpan">${row.start_date}</span> TO <span class="discountDateSpan">${row.end_date}</span> | <span id="discountPercentageSpan">${row.percentageoff}%</span> (Old: ${oldPrice}, New: <span id="discountNewPriceSpan">${newPrice}</span>)
+            `
+        }
+    } else {
+        console.log("Failed to fetch discount History Products");
+    }
+
+
+}
+
+discountHistoryButtonTerminal.addEventListener("click", async () => {
+    await getDiscountHistory(discountHistoryContainer)
+    revealAdminPane(discountHistoryPane, adminTerminalPane)
+})
+
