@@ -1,5 +1,7 @@
 import { revealAdminPane } from "./functions.js";
 
+let userToken = null;
+
 const logInPopUp = document.getElementById("logInPopup")
 const logInNavButton = document.getElementById("logInNavButton")
 const logInPopUpClickHere = document.getElementById("loginPopupClickHere")
@@ -15,6 +17,12 @@ const adminPopUp = document.getElementById("adminPopUp")
 const adminNavButton = document.getElementById("adminController")
 
 const adminTerminalPane = document.getElementById("adminTerminalPane")
+
+const mainContainer = document.getElementById("mainContainer")
+const storeNavButton = document.getElementById("storeNavButton")
+const storeContainer = document.getElementById("storeContainer")
+
+const userCartListContainer = document.getElementById("userCartListContainer")
 
 
 const logIn = document.getElementById("logIn")
@@ -201,7 +209,7 @@ logIn.addEventListener("click", async () => {
     const resourceBody = await response.json();
 
     if (response.status === 200) {
-
+        userToken = resourceBody.token
         if (resourceBody.adminKey === true) {
             adminNavButton.classList.add("REVEAL")
             adminNavButton.classList.remove("HIDE")
@@ -220,6 +228,8 @@ logIn.addEventListener("click", async () => {
             navButtonContainerLogIn.classList.remove("REVEAL")
             navButtonContainerUser.classList.add("REVEAL")
             navButtonContainerUser.classList.remove("HIDE")
+            userCartListContainer.classList.add("REVEAL")
+            userCartListContainer.classList.remove("HIDE")
             userNavButton.textContent = `${resourceBody.first_name} ${resourceBody.last_name}`
         }, 2000);
     } else {
@@ -243,6 +253,7 @@ register.addEventListener("click", async () => {
     
      
     if (response.status === 201) {
+        userToken = resourceBody.token;
 
         registerPopUp.style.border = "1px solid green"
         firstNameRegisterInputField.value = "";
@@ -264,6 +275,8 @@ register.addEventListener("click", async () => {
             navButtonContainerLogIn.classList.remove("REVEAL")
             navButtonContainerUser.classList.add("REVEAL")
             navButtonContainerUser.classList.remove("HIDE")
+            userCartListContainer.classList.add("REVEAL")
+            userCartListContainer.classList.remove("HIDE")
             userNavButton.textContent = `${resourceBody.first_name} ${resourceBody.last_name}`
 
         }, 2000);
@@ -276,6 +289,20 @@ register.addEventListener("click", async () => {
     }
 
 })
+
+async function checkUser(token) {
+    let response = await fetch("http://localhost:8000/loggedIn", {
+        method: "POST",
+        body: JSON.stringify({userToken: userToken}),
+        headers: {"Content-Type": "application/json"}
+    })
+
+    if (response.status === 200) {
+        return true;
+    } else {
+        return false;
+    }
+}
 
 addSupplierButtonTerminal.addEventListener("click", () => {
     revealAdminPane(addSupplierPane, adminTerminalPane)
@@ -592,7 +619,7 @@ async function getDiscountHistory(container) {
             let oldPrice = Number(row.baseprice) 
             let newPrice = (oldPrice * (1 - row.percentageoff / 100)).toFixed(2);
             container.innerHTML += `
-                <div> ${row.productcode}: ${row.productname}, <span id="discountTitleSpan">Discount</span>: ${row.reason} | <span class="discountDateSpan">${row.start_date}</span> TO <span class="discountDateSpan">${row.end_date}</span> | <span id="discountPercentageSpan">${row.percentageoff}%</span> (Old: ${oldPrice}, New: <span id="discountNewPriceSpan">${newPrice}</span>)
+                <div> ${row.productcode}: <span class="productTitleName">${row.productname}</span>, <span id="discountTitleSpan">Discount</span>: ${row.reason} | <span class="discountDateSpan">${row.start_date}</span> TO <span class="discountDateSpan">${row.end_date}</span> | <span id="discountPercentageSpan">${row.percentageoff}%</span> (Old: <span class="oldPrice">${oldPrice}</span>, New: <span id="discountNewPriceSpan">${newPrice}</span>)
             `
         }
     } else {
@@ -607,3 +634,115 @@ discountHistoryButtonTerminal.addEventListener("click", async () => {
     revealAdminPane(discountHistoryPane, adminTerminalPane)
 })
 
+async function getStoreProducts(container) {
+    let response = await fetch("http://localhost:8000/getStoreProducts")
+    let data = await response.json()
+
+    container.innerHTML = ""
+    if (response.status === 200) {
+        
+        
+        for (const row of data.discountProductArray) {
+            let oldPrice = Number(row.baseprice) 
+            let newPrice = (oldPrice * (1 - row.percentageoff / 100)).toFixed(2);
+            
+            let div = document.createElement("div")
+            div.value = `${newPrice}`
+            div.dataset.productCode = `${row.code}`
+
+            container.append(div)
+
+            let p1 = document.createElement("p");
+            p1.textContent = `${row.code}: ${row.productname}`
+
+            let p2 = document.createElement("p");
+            p2.textContent = `Discount | ${row.reason} | ${row.percentageoff}%`
+
+            let p3 = document.createElement("p");
+            p3.textContent = `Old: ${oldPrice}kr | New: ${newPrice}kr`
+
+            let p4 = document.createElement("p");
+            p4.textContent = `Supplier: ${row.suppliername} (${row.address})`
+
+            div.append(p1)
+            div.append(p2)
+            div.append(p3)
+            div.append(p4)
+
+            let button = document.createElement("button")
+            button.textContent = "Add to cart"
+
+            button.addEventListener("click", async () => {
+                if (await checkUser(userToken)) {
+                    div.style.border = "1px solid green"
+                    let success = setTimeout(() => {
+                        div.style.border = ""
+                        div.remove()
+                    }, 2000);
+                } else {
+                    div.style.border = "1px solid red"
+                    let fail = setTimeout(() => {
+                        div.style.border = ""
+                    }, 2000);
+                }
+            })
+
+            div.append(button)
+        }
+
+        for (const row of data.noDiscountProductArray) {
+            let price = Number(row.baseprice) 
+
+            let div = document.createElement("div")
+            div.value = `${price}`
+            div.dataset.productCode = `${row.code}`
+            
+            container.append(div)
+
+            let p1 = document.createElement("p");
+            p1.textContent = `${row.code}: ${row.productname}`
+
+            let p2 = document.createElement("p");
+            p2.textContent = `Discount | No Discount | 0%`
+
+            let p3 = document.createElement("p");
+            p3.textContent = `Price: ${price}kr`
+
+            let p4 = document.createElement("p");
+            p4.textContent = `Supplier: ${row.suppliername} (${row.address})`
+
+            div.append(p1)
+            div.append(p2)
+            div.append(p3)
+            div.append(p4)
+
+            let button = document.createElement("button")
+            button.textContent = "Add to cart"
+
+            button.addEventListener("click", async () => {
+                if (await checkUser(userToken)) {
+                    div.style.border = "1px solid green"
+                    let success = setTimeout(() => {
+                        div.style.border = ""
+                        div.remove()
+                    }, 2000);
+                } else {
+                    div.style.border = "1px solid red"
+                    let fail = setTimeout(() => {
+                        div.style.border = ""
+                    }, 2000);
+                }
+            })
+
+            div.append(button)
+        }
+
+    } else {
+        console.log("Failed to fetch store products");
+        
+    }
+}
+
+storeNavButton.addEventListener("click", async () => {
+    await getStoreProducts(storeContainer)
+})

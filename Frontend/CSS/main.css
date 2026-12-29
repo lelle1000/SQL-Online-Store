@@ -2,8 +2,8 @@
 
 #mainContainer {
     background-color: var(--BACKGROUNDCOLOR);
-    height: 100vh;
+    min-height: 100vh;
+    height: fit-content;
 
     margin-top: 130px;
 }
-

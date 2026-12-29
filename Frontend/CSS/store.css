@@ -1,9 +1,38 @@
 #storeContainer {
-    display: flex;
-    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
 }
 
-#storeContainer div {
-    width: 100%;
-    height: 80px;
+#storeContainer div{
+    min-height: 250px;
+    height: fit-content;
+    background-color: var(--LIGHTMAINCOLOR);
+    color: var(--FONTCOLORLIGHT);
+    padding: 10px;
+    font-size: 18px;
+    display: flex;
+    flex-direction: column;
+    border-radius: 15px;
+}
+
+#storeContainer div button{
+    padding: 9px;
+    font-weight: bold;
+    background-color: var(--FONTBLUE);
+    border-radius: 15px;
+    border: 0;
+    color: var(--FONTCOLORLIGHT);
+    margin-top: auto;
+}
+
+#storeContainer div p{
+    margin: 10px;
+}
+
+#storeContainer div button:hover{
+    cursor: pointer;
+    opacity: 0.5;
 }

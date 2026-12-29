@@ -52,7 +52,8 @@ Deno.serve(async function handler (request) {
                 return new Response(JSON.stringify({
                     first_name: person.first_name,
                     last_name: person.last_name,
-                    adminKey: person.adminkey
+                    adminKey: person.adminkey,
+                    token: data.e_mail
                 }), {status: 200, headers: headersCORS})
             }
 
@@ -86,13 +87,36 @@ Deno.serve(async function handler (request) {
             } else {
                 const hashedPasskey = await bcrypt.hash(userObject.passKey)
                 await pool.query('INSERT INTO "OnlineStore"."Person" (first_name, last_name, e_mail, address, city, country, phoneNumber, passKey)VALUES ($1, $2, $3, $4, $5, $6, $7, $8)', [userObject.first_name, userObject.last_name, userObject.e_mail, userObject.address, userObject.city, userObject.country, userObject.phoneNumber, hashedPasskey]);
-                return new Response(JSON.stringify({first_name: userObject.first_name, last_name: userObject.last_name}), {status: 201, headers: headersCORS});
+
+                return new Response(JSON.stringify({first_name: userObject.first_name, last_name: userObject.last_name, token: userObject.e_mail}), {status: 201, headers: headersCORS});
             }
         } catch (err) {
             console.log(err, "Register error");
             return new Response(JSON.stringify({error: "Server error register"}), {status: 500, headers: headersCORS});
         }
 
+    }
+
+    if (url.pathname === "/loggedIn") {
+        if (request.method !== "POST") {
+            return new Response(JSON.stringify({error: "Wrong method"}), {status: 405, headers: headersCORS})
+        }
+        const contentType = request.headers.get("Content-Type")
+        if (!contentType?.includes("application/json")) {
+            return new Response(JSON.stringify({ error: "Content-type must be application/json" }), { status: 415, headers: headersCORS})
+        }
+
+        let data = await request.json()
+
+        let userResult = await pool.query(
+            'SELECT * FROM "OnlineStore"."Person" WHERE e_mail = $1', [data.userToken]
+        )
+
+        if (userResult.rows.length == 0) {
+            return new Response(JSON.stringify({error: "Not logged in"}), {status: 400, headers: headersCORS})
+        }
+
+        return new Response(JSON.stringify({success: "Logged in"}), {status: 200, headers: headersCORS})
     }
 
     if (url.pathname === "/homepage/adminTerminal/addSupplier") {
@@ -421,6 +445,28 @@ Deno.serve(async function handler (request) {
         } catch (err) {
             console.log(err, "Failed to fetch Discount History");
             return new Response(JSON.stringify({error: "Server error Discount History"}), {status: 500, headers: headersCORS})
+        }
+    }
+
+    if (url.pathname === "/getStoreProducts") {
+        if (request.method !== "GET") {
+            return new Response(JSON.stringify({error: "Wrong method"}), {status: 405, headers: headersCORS})
+        }
+
+        try {
+            let productsWithDiscount = await pool.query(
+                'SELECT p.code, pd.productName, d.reason, du.percentageOff, p.quantity, p.basePrice, s.supplierName, s.address FROM "OnlineStore"."Product" p JOIN "OnlineStore"."ProductDescription" pd ON pd.code = p.descriptionCode JOIN "OnlineStore"."Supplier" s ON s.supplierId = p.supplierId JOIN "OnlineStore"."Covers" c ON c.productCode = p.code JOIN "OnlineStore"."DiscountUse" du ON du.discountUseId = c.discountUseId JOIN "OnlineStore"."Discount" d ON d.code = du.code WHERE CURRENT_DATE BETWEEN du.start_date AND du.end_date'
+            );
+
+            let productsWithoutDiscount = await pool.query(
+                'SELECT p.code, pd.productName, p.quantity, p.basePrice, s.supplierName, s.address FROM "OnlineStore"."Product" p JOIN "OnlineStore"."ProductDescription" pd ON pd.code = p.descriptionCode JOIN "OnlineStore"."Supplier" s ON s.supplierId = p.supplierId WHERE NOT EXISTS ( SELECT 1 FROM "OnlineStore"."Covers" c JOIN "OnlineStore"."DiscountUse" du ON du.discountUseId = c.discountUseId WHERE c.productCode = p.code AND CURRENT_DATE BETWEEN du.start_date AND du.end_date)'
+            );
+
+            return new Response(JSON.stringify({discountProductArray: productsWithDiscount.rows, noDiscountProductArray: productsWithoutDiscount.rows}), {status: 200, headers: headersCORS})
+
+        } catch (err) {
+            console.log(err, "Failed to fetch Store Products");
+            return new Response(JSON.stringify({error: "Server error Store Products"}), {status: 500, headers: headersCORS})
         }
     }
 
