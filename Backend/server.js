@@ -470,5 +470,42 @@ Deno.serve(async function handler (request) {
         }
     }
 
+    if (url.pathname === "/store/searchProduct") {
+        if (request.method !== "GET") {
+            return new Response(JSON.stringify({error: "Wrong method"}), {status: 405, headers: headersCORS})
+        }
+
+        try {
+            let searchValue = url.searchParams.get("search") === null ? "" : url.searchParams.get("search").trim();
+
+            let minPrice = url.searchParams.get("min") === null ? "" : url.searchParams.get("min").trim();
+
+            let maxPrice = url.searchParams.get("max") === null ? "" : url.searchParams.get("max").trim();
+
+            if (isNaN(Number(minPrice)) || isNaN(Number(maxPrice))) {
+                return new Response(JSON.stringify({error: "min/max price need to be a integer"}), {status: 400, headers: headersCORS})
+            }
+            
+            let productResult = await pool.query(
+                'SELECT p.code, pd.productName, d.reason, du.percentageOff, p.quantity, p.basePrice, s.supplierName, s.address FROM "OnlineStore"."Product" p JOIN "OnlineStore"."ProductDescription" pd ON pd.code = p.descriptionCode JOIN "OnlineStore"."Supplier" s ON s.supplierId = p.supplierId LEFT JOIN ("OnlineStore"."Covers" c JOIN "OnlineStore"."DiscountUse" du ON du.discountUseId = c.discountUseId AND CURRENT_DATE BETWEEN du.start_date AND du.end_date) ON c.productCode = p.code LEFT JOIN "OnlineStore"."Discount" d ON d.code = du.code WHERE (p.code::text ILIKE $1 OR pd.productName ILIKE $1 OR s.supplierName ILIKE $1) AND p.quantity > 0', [`%${searchValue}%`]
+            );
+
+            let productsArray = productResult.rows.filter(row => {
+                const percentage = row.percentageoff ?? 0;
+                row.baseprice = Number((Number(row.baseprice) * (1 - percentage / 100)).toFixed(2));
+
+                if (minPrice && row.baseprice < Number(minPrice)) return false;
+                if (maxPrice && row.baseprice > Number(maxPrice)) return false;
+                return true;
+
+            })
+
+            return new Response(JSON.stringify({productsArray: productsArray}), {status: 200, headers: headersCORS})
+        } catch (err) {
+            console.log(err, "Failed to search for a Store product");
+            return new Response(JSON.stringify({error: "Server error search Store product"}), {status: 500, headers: headersCORS})
+        }
+    }
+
     return serveDir(request, { fsRoot: "../Frontend" })
 });

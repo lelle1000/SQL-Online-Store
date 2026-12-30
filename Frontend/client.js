@@ -1,6 +1,7 @@
 import { revealAdminPane } from "./functions.js";
 
 let userToken = null;
+let shoppingCart = [];
 
 const logInPopUp = document.getElementById("logInPopup")
 const logInNavButton = document.getElementById("logInNavButton")
@@ -23,6 +24,7 @@ const storeNavButton = document.getElementById("storeNavButton")
 const storeContainer = document.getElementById("storeContainer")
 
 const userCartListContainer = document.getElementById("userCartListContainer")
+
 
 
 const logIn = document.getElementById("logIn")
@@ -50,6 +52,7 @@ const navButtonContainerRegister = document.getElementById("navButtonContainerRe
 const navButtonContainerUser = document.getElementById("navButtonContainerUser")
 
 const userNavButton = document.getElementById("userNavButton")
+const userInformationContainer = document.getElementById("userInformationContainer")
 
 const shoppingItemAmount = document.getElementById("shoppingItemAmount")
 
@@ -119,6 +122,18 @@ const discountHistoryPane = document.getElementById("discountHistoryPane")
 const discountHistoryButtonTerminal = document.getElementById("discountHistoryButtonTerminal")
 
 const discountHistoryContainer = document.getElementById("discountHistoryContainer")
+
+const storeSearchField = document.getElementById("storeSearchField")
+const storeMinInput = document.getElementById("storeMinInput")
+const storeMaxInput = document.getElementById("storeMaxInput")
+
+const shoppingBagNavButton = document.getElementById("shoppingBagNavButton")
+
+const shopplingListPopupContainer = document.getElementById("shopplingListPopupContainer")
+const shoppingListInCartContainer = document.getElementById("shoppingListInCartContainer")
+const totalOrderCost = document.getElementById("totalOrderCost")
+const orderProductButton = document.getElementById("orderProductButton")
+
 
 closePopUpButton.forEach(button => {
     button.addEventListener("click", (event) => {
@@ -198,6 +213,16 @@ adminNavButton.addEventListener("click", () => {
     registerPopUp.classList.remove("REVEAL")
     logInPopUp.classList.add("HIDE")
     logInPopUp.classList.remove("REVEAL")
+})
+
+userNavButton.addEventListener("click", () => {
+    if (userInformationContainer.classList.contains("HIDE")) {
+        userInformationContainer.classList.remove("HIDE")
+        userInformationContainer.classList.add("REVEAL")
+    } else {
+        userInformationContainer.classList.remove("REVEAL")
+        userInformationContainer.classList.add("HIDE")
+    }
 })
 
 logIn.addEventListener("click", async () => {
@@ -643,6 +668,9 @@ async function getStoreProducts(container) {
         
         
         for (const row of data.discountProductArray) {
+            if (shoppingCart.some(obj => obj.productCode == row.code)) {
+                continue;
+            }
             let oldPrice = Number(row.baseprice) 
             let newPrice = (oldPrice * (1 - row.percentageoff / 100)).toFixed(2);
             
@@ -653,27 +681,46 @@ async function getStoreProducts(container) {
             container.append(div)
 
             let p1 = document.createElement("p");
-            p1.textContent = `${row.code}: ${row.productname}`
+            p1.textContent = `${row.code}: ${row.productname} (In Stock: ${row.quantity})`
 
             let p2 = document.createElement("p");
             p2.textContent = `Discount | ${row.reason} | ${row.percentageoff}%`
 
             let p3 = document.createElement("p");
-            p3.textContent = `Old: ${oldPrice}kr | New: ${newPrice}kr`
+            p3.textContent = `Price ${newPrice}kr`
 
             let p4 = document.createElement("p");
             p4.textContent = `Supplier: ${row.suppliername} (${row.address})`
+
+            let quantityDiv = document.createElement("div")
+            let pQuantity = document.createElement("p")
+
+            pQuantity.textContent = `Type amount (Max: ${row.quantity})`
+
+            let input = document.createElement("input")
+
+            input.type = "number"
+            input.min = 0
+            input.max = row.quantity
 
             div.append(p1)
             div.append(p2)
             div.append(p3)
             div.append(p4)
+            quantityDiv.append(pQuantity)
+            quantityDiv.append(input)
+            div.append(quantityDiv)
 
             let button = document.createElement("button")
             button.textContent = "Add to cart"
 
             button.addEventListener("click", async () => {
-                if (await checkUser(userToken)) {
+                const amount = Number(input.value)
+               if (await checkUser(userToken) && !shoppingCart.some(obj => obj.productCode == div.dataset.code) && Number.isInteger(amount) && amount > 0 && amount <= row.quantity) {
+                    shoppingCart.push({productCode: div.dataset.productCode, productName: row.productname, productPrice: div.value, amountChosen: input.value, discount: row.percentageoff})
+                    shoppingItemAmount.textContent = shoppingCart.length;
+                    console.log(shoppingCart);
+                    updateCart(shoppingListInCartContainer)
                     div.style.border = "1px solid green"
                     let success = setTimeout(() => {
                         div.style.border = ""
@@ -691,6 +738,9 @@ async function getStoreProducts(container) {
         }
 
         for (const row of data.noDiscountProductArray) {
+            if (shoppingCart.some(obj => obj.productCode == row.code)) {
+                continue;
+            }
             let price = Number(row.baseprice) 
 
             let div = document.createElement("div")
@@ -700,7 +750,7 @@ async function getStoreProducts(container) {
             container.append(div)
 
             let p1 = document.createElement("p");
-            p1.textContent = `${row.code}: ${row.productname}`
+            p1.textContent = `${row.code}: ${row.productname} (In Stock: ${row.quantity})`
 
             let p2 = document.createElement("p");
             p2.textContent = `Discount | No Discount | 0%`
@@ -711,16 +761,37 @@ async function getStoreProducts(container) {
             let p4 = document.createElement("p");
             p4.textContent = `Supplier: ${row.suppliername} (${row.address})`
 
+            let quantityDiv = document.createElement("div")
+            let pQuantity = document.createElement("p")
+
+            pQuantity.textContent = `Type amount (Max: ${row.quantity})`
+
+            let input = document.createElement("input")
+
+            input.type = "number"
+            input.min = 0
+            input.max = row.quantity
+
             div.append(p1)
             div.append(p2)
             div.append(p3)
             div.append(p4)
+            quantityDiv.append(pQuantity)
+            quantityDiv.append(input)
+            div.append(quantityDiv)
+
+            
 
             let button = document.createElement("button")
             button.textContent = "Add to cart"
 
             button.addEventListener("click", async () => {
-                if (await checkUser(userToken)) {
+                const amount = Number(input.value)
+                if (await checkUser(userToken) && !shoppingCart.some(obj => obj.productCode == div.dataset.code) && Number.isInteger(amount) && amount > 0 && amount <= row.quantity) {
+                    shoppingCart.push({productCode: div.dataset.productCode, productName: row.productname, productPrice: div.value, amountChosen: input.value, discount: "No Discount"})
+                    shoppingItemAmount.textContent = shoppingCart.length;
+                    console.log(shoppingCart);
+                    updateCart(shoppingListInCartContainer)
                     div.style.border = "1px solid green"
                     let success = setTimeout(() => {
                         div.style.border = ""
@@ -744,5 +815,138 @@ async function getStoreProducts(container) {
 }
 
 storeNavButton.addEventListener("click", async () => {
-    await getStoreProducts(storeContainer)
+    if (mainContainer.classList.contains("REVEAL")) {
+        mainContainer.classList.add("HIDE")
+        mainContainer.classList.remove("REVEAL")
+    } else {
+        mainContainer.classList.add("REVEAL")
+        mainContainer.classList.remove("HIDE")
+        await getStoreProducts(storeContainer)
+    }
 })
+
+let recentSearch = 0;
+async function searchStoreProducts(currentSearch, minPrice, maxPrice) {
+    const thisSearch = ++recentSearch;
+    
+    const response = await fetch(`http://localhost:8000/store/searchProduct?search=${encodeURIComponent(currentSearch)}&min=${encodeURIComponent(minPrice)}&max=${encodeURIComponent(maxPrice)}`);
+    if (response.status !== 200) {
+        return;
+    } else {
+        const data = await response.json();
+        if (thisSearch !== recentSearch) {
+            return;
+        }
+
+        storeContainer.innerHTML = ""
+        for (const row of data.productsArray) {
+            let price = Number(row.baseprice) 
+
+            let div = document.createElement("div")
+            div.value = `${price}`
+            div.dataset.productCode = `${row.code}`
+            
+            storeContainer.append(div)
+
+            let p1 = document.createElement("p");
+            p1.textContent = `${row.code}: ${row.productname} (In Stock: ${row.quantity})`
+
+            let p2 = document.createElement("p");
+             p2.textContent = row.percentageoff !== null
+                ? `Discount | ${row.reason} | ${row.percentageoff}%`
+                : `Discount | No Discount | 0%`;
+
+            let p3 = document.createElement("p");
+            p3.textContent = `Price: ${price}kr`
+
+            let p4 = document.createElement("p");
+            p4.textContent = `Supplier: ${row.suppliername} (${row.address})`
+
+            let quantityDiv = document.createElement("div")
+            let pQuantity = document.createElement("p")
+
+            pQuantity.textContent = `Type amount (Max: ${row.quantity})`
+
+            let input = document.createElement("input")
+
+            input.type = "number"
+            input.min = 0
+            input.max = row.quantity
+
+            div.append(p1)
+            div.append(p2)
+            div.append(p3)
+            div.append(p4)
+            quantityDiv.append(pQuantity)
+            quantityDiv.append(input)
+            div.append(quantityDiv)
+
+            let button = document.createElement("button")
+            button.textContent = "Add to cart"
+
+            
+            button.addEventListener("click", async () => {
+                const amount = Number(input.value)
+                if (await checkUser(userToken) && !shoppingCart.some(obj => obj.productCode == div.dataset.code) && Number.isInteger(amount) && amount > 0 && amount <= row.quantity) {
+                    shoppingCart.push({productCode: div.dataset.productCode, productName: row.productname, productPrice: div.value, amountChosen: input.value, discount: row.percentageoff})
+                    shoppingItemAmount.textContent = shoppingCart.length;
+                    console.log(shoppingCart);
+                    updateCart(shoppingListInCartContainer)
+                    div.style.border = "1px solid green"
+                    let success = setTimeout(() => {
+                        div.style.border = ""
+                        div.remove()
+                    }, 2000);
+                } else {
+                    div.style.border = "1px solid red"
+                    let fail = setTimeout(() => {
+                        div.style.border = ""
+                    }, 2000);
+                }
+            })
+
+            div.append(button)
+        }
+    }
+}
+
+storeSearchContainer.addEventListener("input", async () => {
+    await searchStoreProducts(storeSearchField.value, storeMinInput.value, storeMaxInput.value)
+})
+
+shoppingBagNavButton.addEventListener("click", () => {
+    if(shopplingListPopupContainer.classList.contains("REVEAL")) {
+        shopplingListPopupContainer.classList.add("HIDE")
+        shopplingListPopupContainer.classList.remove("REVEAL")
+        return;
+    }
+
+    shopplingListPopupContainer.classList.add("REVEAL")
+    shopplingListPopupContainer.classList.remove("HIDE")
+})
+
+function updateCart(container) {
+    container.innerHTML = "";
+    let total = 0;
+    for (const item of shoppingCart) {
+        total += item.amountChosen * item.productPrice;
+        const div = document.createElement("div");
+
+        const p = document.createElement("p");
+        p.textContent = `${item.productCode}: ${item.productName} | Amount: ${item.amountChosen}, Price: ${item.productPrice} | Discount: ${item.discount} %`;
+
+        const button = document.createElement("button");
+        button.textContent = "Remove";
+        button.addEventListener("click", () => {
+            shoppingCart.splice(shoppingCart.indexOf(item), 1);
+            shoppingItemAmount.textContent = shoppingCart.length;
+
+            updateCart(container);
+            getStoreProducts(storeContainer)
+        });
+
+        div.append(p, button);
+        container.append(div);
+    }
+    totalOrderCost.textContent = total.toFixed(2);
+}

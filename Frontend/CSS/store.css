@@ -36,3 +36,38 @@
     cursor: pointer;
     opacity: 0.5;
 }
+
+#storeSearchContainer{
+    display: flex;
+    gap: 10px;
+}
+
+#storeSearchContainer input{
+    flex: 1;
+    min-width: 0;
+    font-size: 18px;
+    color: var(--FONTCOLORLIGHT);
+    background-color: var(--LIGHTMAINCOLOR);
+    border: 0px;
+    border-radius: 10px;
+    padding: 10px;
+}
+
+#storeSearchContainer input:first-child{
+    flex: 3;
+}
+
+#storeContainer div div{
+    min-height: fit-content;
+    padding: 10px 0px;
+}
+
+#storeContainer div div input{
+    font-size: 15px;
+    color: var(--FONTCOLORLIGHT);
+    background-color: var(--MAINCOLOR);
+    border: 0px;
+    border-radius: 10px;
+    padding: 5px;
+    border: 1px solid var(--LIGHTMAINCOLOR);
+}

@@ -87,6 +87,25 @@
         </div>
     </div>
 
+    <div class="POPUP HIDE" id="shopplingListPopupContainer">
+        <div class="popUpPane" id="shoppingListPane">
+            <div class="closeButtonContainer">
+                <button class="closePopUp">X</button>
+            </div>
+            <div class="popUpTitle">
+                In Cart
+            </div>
+            <div class="popUpTextPair" id="shoppingListInCartContainer">
+            </div>
+            <div class="popUpTextPair" id="totalOrderCostContainer">
+                <h3>Total Cost: <span id="totalOrderCost"></span> kr</h3>
+            </div>
+            <div class="interactionButtonContainer">
+                <button class="popUpApplyButton" id="orderProductButton">Order</button>
+            </div>
+        </div>
+    </div>
+
     <div id="accountSettings" class="HIDE"> 
         <div>
             <button>Orders</button>
@@ -374,8 +393,17 @@
             
     </nav>
 
-    <main class="REVEAL" id="mainContainer">
+    <div class="HIDE" id="userInformationContainer">
+        <button>Unconfirmed orders</button>
+        <button>Order History</button>
+    </div>
 
+    <main class="HIDE" id="mainContainer">
+        <div id="storeSearchContainer">
+            <input id="storeSearchField" type="text" placeholder="Search for products">
+            <input id="storeMinInput" type="number" min="0" placeholder="Min">
+            <input id="storeMaxInput" type="number" min="0" placeholder="Max">
+        </div>
         <div id="storeContainer">
             
         </div>

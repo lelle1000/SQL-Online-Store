@@ -102,3 +102,33 @@
     transform: translate(-50%, -50%);
     font-size: 14px;
 }
+
+#userInformationContainer {
+    position: fixed;
+    top: 105px;
+    right: 0;
+    background-color: var(--MAINCOLOR);
+    height: 100vh;
+
+    width: 150px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#userInformationContainer button {
+    width: 100%;
+    padding: 5px;
+    background-color: var(--FONTBLUE);
+    color: var(--FONTCOLORLIGHT);
+    font-size: 18px;
+    border: 0px;
+    border-radius: 10px;
+}
+
+#userInformationContainer button:hover {
+    cursor: pointer;
+    opacity: 0.5;
+    border: 1px solid var(--FONTCOLORLIGHT);
+}
