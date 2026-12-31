@@ -322,3 +322,57 @@
     cursor: pointer;
     opacity: 0.5;
 }
+
+#adminSeeAllOrdersContainer div{
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    background-color: var(--LIGHTMAINCOLOR);
+    border-radius: 10px;
+    color: var(--FONTCOLORLIGHT);
+    font-size: 18px;
+}
+
+#adminSeeAllOrdersContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: auto;
+    flex-shrink: 0;
+}
+
+#ordersInListContainer {
+    height: auto;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#ordersInListContainer div{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;  
+    padding: 10px;
+    background-color: var(--LIGHTMAINCOLOR);
+    border-radius: 10px;
+}
+
+#ordersInListContainer p{
+    font-size: 18px;
+    color: var(--FONTCOLORLIGHT);
+}
+
+#ordersInListContainer button{
+    background-color: var(--FONTRED);
+    border: 0px;
+    border-radius: 10px;
+    font-size: 18px;
+    padding: 5px;
+    color: var(--FONTCOLORLIGHT);
+}
+
+#ordersInListContainer button:hover{
+    cursor: pointer;
+    opacity: 0.5;
+}

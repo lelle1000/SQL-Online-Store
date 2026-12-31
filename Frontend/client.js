@@ -25,8 +25,6 @@ const storeContainer = document.getElementById("storeContainer")
 
 const userCartListContainer = document.getElementById("userCartListContainer")
 
-
-
 const logIn = document.getElementById("logIn")
 const emailLogInInputField = document.getElementById("emailInputLogIn")
 const passwordLogInInputField = document.getElementById("passwordInputLogIn")
@@ -133,6 +131,18 @@ const shopplingListPopupContainer = document.getElementById("shopplingListPopupC
 const shoppingListInCartContainer = document.getElementById("shoppingListInCartContainer")
 const totalOrderCost = document.getElementById("totalOrderCost")
 const orderProductButton = document.getElementById("orderProductButton")
+
+const customerOrdersPopupContainer = document.getElementById("customerOrdersPopupContainer")
+const ordersInListContainer = document.getElementById("ordersInListContainer");
+
+const orderHistoryButton = document.getElementById("orderHistoryButton")
+const logOutButton = document.getElementById("logOutButton")
+
+const seeNewOrdersPane = document.getElementById("seeNewOrdersPane")
+const seeNewOrdersButtonTerminal = document.getElementById("seeNewOrdersButtonTerminal")
+
+const adminSeeAllOrdersContainer = document.getElementById("adminSeeAllOrdersContainer")
+const confirmAllOrdersButton = document.getElementById("confirmAllOrdersButton")
 
 
 closePopUpButton.forEach(button => {
@@ -651,7 +661,6 @@ async function getDiscountHistory(container) {
         console.log("Failed to fetch discount History Products");
     }
 
-
 }
 
 discountHistoryButtonTerminal.addEventListener("click", async () => {
@@ -950,3 +959,161 @@ function updateCart(container) {
     }
     totalOrderCost.textContent = total.toFixed(2);
 }
+
+orderProductButton.addEventListener("click", async () => {
+    let response = await fetch("http://localhost:8000/store/orderProducts", {
+        method: "POST",
+        body: JSON.stringify({shoppingCartArray: shoppingCart, userToken: userToken}),
+        headers: {"Content-Type": "application/json"}
+    })
+
+    if (response.status === 200) {
+        shopplingListPopupContainer.style.border = "1px solid green"
+        let success = setTimeout(() => {
+            shopplingListPopupContainer.style.border = ""
+            shoppingCart = []
+            updateCart(shoppingListInCartContainer)
+            getStoreProducts(storeContainer)
+            shoppingItemAmount.textContent = shoppingCart.length;
+        }, 2000);
+    } else {
+        shopplingListPopupContainer.style.border = "1px solid red"
+        let fail = setTimeout(() => {
+            shopplingListPopupContainer.style.border = ""
+        }, 2000);
+    }
+})
+
+seeNewOrdersButtonTerminal.addEventListener("click", async () => {
+    await populateOrderContainer(adminSeeAllOrdersContainer)
+    revealAdminPane(seeNewOrdersPane, adminTerminalPane)
+})
+
+async function populateOrderContainer(container) {
+    let response = await fetch("http://localhost:8000/homepage/adminTerminal/getOrders")
+    let data = await response.json()
+    container.innerHTML = ""
+    if (response.status === 200) {
+        for (const order of data.orderArray) {
+            container.innerHTML += `
+                <div>Id: ${order.orderid} | Ordered by: ${order.e_mail} | Created at: ${order.created_at} | Confirm status: ${order.confirmed}</div>
+            `
+        }
+    } else {
+        console.log("Failed to fetch orders");
+    }
+}
+
+confirmAllOrdersButton.addEventListener("click", async () => {
+    let response = await fetch("http://localhost:8000/homepage/adminTerminal/confirmOrders");
+
+    if (response.status === 200) {
+        adminSeeAllOrdersContainer.innerHTML = ""
+        adminPopUp.style.border = "1px solid green"
+        let success = setTimeout(() => {
+            adminPopUp.style.border = ""
+        }, 2000);
+    } else {
+        shopplingListPopupContainer.style.border = "1px solid red"
+        let fail = setTimeout(() => {
+            adminPopUp.style.border = ""
+        }, 2000);
+    }
+})
+
+logOutButton.addEventListener("click", () => {
+    shoppingCart = [];
+    userToken = null;
+    updateCart(shoppingListInCartContainer)
+
+    userInformationContainer.classList.add("HIDE")
+    userInformationContainer.classList.remove("REVEAL")
+
+    navButtonContainerUser.classList.add("HIDE")
+    navButtonContainerUser.classList.remove("REVEAL")
+
+    userCartListContainer.classList.add("HIDE")
+    userCartListContainer.classList.remove("REVEAL")
+
+    navButtonContainerLogIn.classList.add("REVEAL")
+    navButtonContainerLogIn.classList.remove("HIDE")
+
+    navButtonContainerRegister.classList.add("REVEAL")
+    navButtonContainerRegister.classList.remove("HIDE")
+    
+})
+
+orderHistoryButton.addEventListener("click", async () => {
+    await getCustomerOrders(ordersInListContainer)
+    revealAdminPane(customerOrdersPopupContainer, adminPopUp)
+})
+
+async function getCustomerOrders(container) {
+    let response = await fetch("http://localhost:8000/getCustomerOrders", {
+        method: "POST",
+        body: JSON.stringify({userToken: userToken}),
+        headers: {"Content-Type": "application/json"}
+    })
+    let data = await response.json()
+
+    container.innerHTML = ""
+    if (response.status === 200) {
+       const orders = [];
+
+        for (const row of data.orderArray) {
+            let order = orders.find(o => o.orderid === row.orderid);
+
+            if (!order) {
+                order = { orderid: row.orderid, confirmed: row.confirmed, items: [] };
+                orders.push(order);
+            }
+            order.items.push(row);
+        }
+
+        for (const order of orders) {
+            const orderDiv = document.createElement("div");
+
+            let text = `Order ${order.orderid}: `;
+            for (const item of order.items) {
+                text += `Product ${item.productcode}, amount: ${item.amount}, price: ${item.price}kr | `;
+            }
+
+            const info = document.createElement("p");
+            info.textContent = text;
+            orderDiv.append(info);
+
+            if (order.confirmed) {
+                const status = document.createElement("p");
+                status.textContent = "Status: Confirmed";
+                orderDiv.append(status);
+            } else {
+                const button = document.createElement("button");
+                button.textContent = "Remove";
+                button.addEventListener("click", async () => {
+                    let response2 = await fetch("http://localhost:8000/customerDeleteOrder", {
+                        method: "DELETE",
+                        body: JSON.stringify({orderId: order.orderid, userToken: userToken}),
+                        headers: {"Content-Type": "application/json"}
+                    })
+                    if (response2.status === 200) {
+                        orderDiv.style.border = "1px solid green"
+                        let success = setTimeout(async () => {
+                            orderDiv.style.border = ""
+                            await getCustomerOrders(ordersInListContainer)
+                            await getStoreProducts(storeContainer)
+                        }, 2000);
+                    } else {
+                        orderDiv.style.border = "1px solid red"
+                        let fail = setTimeout(() => {
+                            orderDiv.style.border = ""
+                        }, 2000);
+                    }
+                });
+                orderDiv.append(button);
+            }
+
+            container.append(orderDiv);
+        }
+    }
+}
+

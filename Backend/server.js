@@ -507,5 +507,177 @@ Deno.serve(async function handler (request) {
         }
     }
 
+    if (url.pathname === "/store/orderProducts") {
+        if (request.method !== "POST") {
+            return new Response(JSON.stringify({ error: "Wrong method" }), { status: 405, headers: headersCORS });
+        }
+        const contentType = request.headers.get("Content-Type");
+        if (!contentType?.includes("application/json")) {
+            return new Response(JSON.stringify({ error: "Content-type must be application/json" }), { status: 415, headers: headersCORS });
+        }
+
+        let client;
+        try {
+            const data = await request.json();
+            const cart = data.shoppingCartArray;
+
+            if (cart.length === 0) {
+                return new Response(JSON.stringify({ error: "Shopping cart is empty" }), { status: 400, headers: headersCORS });
+            }
+
+            client = await pool.connect();
+            await client.query("BEGIN");
+
+            const order = await client.query(
+                'INSERT INTO "OnlineStore"."Order" (e_mail) VALUES ($1) RETURNING orderId',
+                [data.userToken]
+            );
+            const orderId = order.rows[0].orderid;
+
+            for (const item of cart) {
+                const code = Number(item.productCode);
+                const amount = Number(item.amountChosen);
+
+                if (!Number.isInteger(code) || !Number.isInteger(amount) || amount < 1) {
+                    await client.query("ROLLBACK");
+                    return new Response(JSON.stringify({ error: "Invalid cart item" }), { status: 400, headers: headersCORS });
+                }
+
+                const product = await client.query(
+                    'UPDATE "OnlineStore"."Product" SET quantity = quantity - $1 WHERE code = $2 AND quantity >= $1 RETURNING basePrice',
+                    [amount, code]
+                );
+                if (product.rowCount === 0) {
+                    await client.query("ROLLBACK");
+                    return new Response(JSON.stringify({ error: `Not enough stock for product ${code}` }), { status: 409, headers: headersCORS });
+                }
+
+                const found = await client.query(
+                    'SELECT du.discountUseId, du.percentageOff FROM "OnlineStore"."Covers" c JOIN "OnlineStore"."DiscountUse" du ON du.discountUseId = c.discountUseId WHERE c.productCode = $1 AND CURRENT_DATE BETWEEN du.start_date AND du.end_date',
+                    [code]
+                );
+                const discountUseId = found.rows[0]?.discountuseid ?? null;
+                const percentage = found.rows[0]?.percentageoff ?? 0;
+                const price = (Number(product.rows[0].baseprice) * (1 - percentage / 100)).toFixed(2);
+
+                await client.query(
+                    'INSERT INTO "OnlineStore"."Contains" (orderId, productCode, amount, price, discountPrc, discountUseId) VALUES ($1, $2, $3, $4, $5, $6)',
+                    [orderId, code, amount, price, percentage, discountUseId]
+                );
+            }
+
+            await client.query("COMMIT");
+            return new Response(JSON.stringify({ success: "Successfully ordered products" }), { status: 200, headers: headersCORS });
+
+        } catch (err) {
+            if (client) await client.query("ROLLBACK");
+            console.log(err, "Failed to order products");
+            return new Response(JSON.stringify({ error: "Server error order product" }), { status: 500, headers: headersCORS });
+        } finally {
+            client?.release();
+        }
+    }
+
+    if (url.pathname === "/homepage/adminTerminal/getOrders") {
+        if (request.method !== "GET") {
+            return new Response(JSON.stringify({error: "Wrong method"}), {status: 405, headers: headersCORS})
+        }
+
+        try {
+            let unconfirmedOrdersObject = await pool.query(
+                'SELECT * FROM "OnlineStore"."Order" WHERE confirmed = false'
+            );
+
+            return new Response(JSON.stringify({ orderArray: unconfirmedOrdersObject.rows }), { status: 200, headers: headersCORS });
+        } catch (err) {
+            console.log(err, "Failed to get admin orders");
+            return new Response(JSON.stringify({ error: "Server error admin order" }), { status: 500, headers: headersCORS });
+        }
+    }
+
+    if (url.pathname === "/homepage/adminTerminal/confirmOrders") {
+        if (request.method !== "GET") {
+            return new Response(JSON.stringify({error: "Wrong method"}), {status: 405, headers: headersCORS})
+        }
+
+        try {
+
+            await pool.query(
+                'UPDATE "OnlineStore"."Order" SET confirmed = true WHERE confirmed = false'
+            );
+
+            return new Response(JSON.stringify({ success: "Confirmed all unconfirmed orders" }), { status: 200, headers: headersCORS });
+        } catch (err) {
+            console.log(err, "Failed to get confirm orders");
+            return new Response(JSON.stringify({ error: "Server error confirm admin order" }), { status: 500, headers: headersCORS });
+        }
+    }
+
+    if (url.pathname === "/getCustomerOrders") {
+       if (request.method !== "POST") {
+            return new Response(JSON.stringify({error: "Wrong method"}), {status: 405, headers: headersCORS})
+        } 
+        const contentType = request.headers.get("Content-Type");
+        if (!contentType?.includes("application/json")) {
+            return new Response(JSON.stringify({ error: "Content-type must be application/json" }), { status: 415, headers: headersCORS });
+        }
+
+        let data = await request.json()
+        let userEmail = data.userToken;
+        try {
+
+            let orderProductResults = await pool.query(
+                'SELECT o.orderId, o.e_mail, o.created_at, o.confirmed, c.productCode, c.amount, c.price, c.discountPrc, c.discountUseid FROM "OnlineStore"."Order" o JOIN "OnlineStore"."Contains" c ON c.orderId = o.orderId WHERE o.e_mail = $1', [userEmail]
+            )
+
+            return new Response(JSON.stringify({ orderArray: orderProductResults.rows }), { status: 200, headers: headersCORS })
+        } catch (err) {
+            console.log(err, "Failed to get customer orders");
+            return new Response(JSON.stringify({ error: "Server error customer order" }), { status: 500, headers: headersCORS })
+        }
+    }
+
+    if (url.pathname === "/customerDeleteOrder") {
+        if (request.method !== "DELETE") {
+             return new Response(JSON.stringify({error: "Wrong method"}), {status: 405, headers: headersCORS})
+        }
+        const contentType = request.headers.get("Content-Type")
+        if (!contentType?.includes("application/json")) {
+            return new Response(JSON.stringify({ error: "Content-type must be application/json" }), { status: 415, headers: headersCORS})
+        }
+
+        const data = await request.json()
+        let client;
+        try {
+            client = await pool.connect();
+            await client.query("BEGIN");
+
+            const order = await client.query(
+                'SELECT orderId FROM "OnlineStore"."Order" WHERE orderId = $1 AND e_mail = $2 AND confirmed = false', [data.orderId, data.userToken]
+            );
+            if (order.rows.length === 0) {
+                await client.query("ROLLBACK");
+                return new Response(JSON.stringify({ error: "Order can't be deleted" }), { status: 409, headers: headersCORS });
+            }
+
+            await client.query(
+                'UPDATE "OnlineStore"."Product" p SET quantity = p.quantity + c.amount FROM "OnlineStore"."Contains" c WHERE c.productCode = p.code AND c.orderId = $1', [data.orderId]
+            );
+
+            await client.query('DELETE FROM "OnlineStore"."Contains" WHERE orderId = $1', [data.orderId]);
+            await client.query('DELETE FROM "OnlineStore"."Order" WHERE orderId = $1', [data.orderId]);
+
+            await client.query("COMMIT");
+            return new Response(JSON.stringify({ success: "Order removed" }), { status: 200, headers: headersCORS });
+
+        } catch (err) {
+            if (client) await client.query("ROLLBACK");
+            console.log(err, "Failed to delete a order");
+            return new Response(JSON.stringify({ error: "Server error delete order" }), { status: 500, headers: headersCORS });
+        } finally {
+            client?.release();
+        }
+    }
+
     return serveDir(request, { fsRoot: "../Frontend" })
 });

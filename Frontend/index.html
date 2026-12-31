@@ -106,12 +106,16 @@
         </div>
     </div>
 
-    <div id="accountSettings" class="HIDE"> 
-        <div>
-            <button>Orders</button>
-        </div>
-        <div>
-            <button>Delete Account</button>
+    <div class="POPUP HIDE" id="customerOrdersPopupContainer">
+        <div class="popUpPane" id="orderHistoryPane">
+            <div class="closeButtonContainer">
+                <button class="closePopUp">X</button>
+            </div>
+            <div class="popUpTitle">
+                Order List
+            </div>
+            <div class="popUpTextPair" id="ordersInListContainer">
+            </div>
         </div>
     </div>
 
@@ -363,7 +367,27 @@
             <div class="popUpTextPair" id="discountHistoryContainer">
             </div>
         </div>
+
+        <div class="popUpPane HIDE" id="seeNewOrdersPane">
+            <div class="popUpBackStepContainer">
+                <button class="popUpBackStep">←</button>
+            </div>
+            <div class="closeButtonContainer">
+                <button class="closePopUp">X</button>
+            </div>
+            <div class="popUpTitle">
+                Confirm New Orders
+            </div>
+            <div class="popUpTextPair" id="adminSeeAllOrdersContainer">
+            </div>
+            <div class="interactionButtonContainer" id="confirmAllOrdersContainer">
+                <button class="popUpApplyButton" id="confirmAllOrdersButton">Confirm All Orders</button>
+            </div>
+        </div>
+
     </div>
+
+
 
     <nav id="navigationContainer">
         <div class="navButtonContainer" id="leftNav">
@@ -394,8 +418,8 @@
     </nav>
 
     <div class="HIDE" id="userInformationContainer">
-        <button>Unconfirmed orders</button>
-        <button>Order History</button>
+        <button id="orderHistoryButton">See Orders</button>
+        <button id="logOutButton">Log Out</button>
     </div>
 
     <main class="HIDE" id="mainContainer">
